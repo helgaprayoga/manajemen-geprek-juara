@@ -31,11 +31,11 @@ python wsgi.py
 
 Secara default backend memakai XAMPP di `127.0.0.1:3306`, user `root`, dan password kosong. Jika root XAMPP memakai password, set `$env:MYSQL_PASSWORD = "password-anda"` sebelum menjalankan backend. User root dipakai untuk development lokal.
 
-Saat start, `wsgi.py` menggunakan SQLAlchemy `create_all()` untuk membuat tujuh database dan tabel yang belum ada, mengisi seed demo, lalu menjalankan Flask pada `0.0.0.0:5001`. Seed aman dijalankan ulang. Tidak ada langkah migrasi terpisah.
+Saat start, `wsgi.py` menggunakan SQLAlchemy `create_all()` untuk membuat tujuh database dan tabel yang belum ada, mengisi seed demo, lalu menjalankan Flask pada `0.0.0.0:5000`. Seed aman dijalankan ulang. Tidak ada langkah migrasi terpisah.
 
 `create_all()` membuat tabel yang belum ada; ia tidak mengubah kolom pada tabel yang sudah ada. Untuk perubahan skema berikutnya, gunakan SQL `ALTER TABLE` yang eksplisit.
 
-API: http://localhost:5001/api/v1 · Swagger: http://localhost:5001/api/v1/docs · Health: http://localhost:5001/api/v1/health.
+API: http://localhost:5000/api/v1 · Swagger: http://localhost:5000/api/v1/docs · Health: http://localhost:5000/api/v1/health.
 
 ## Menjalankan web
 
@@ -55,14 +55,14 @@ VITE_USE_MOCK=true
 
 ## Menjalankan mobile di HP melalui Wireless debugging
 
-Pastikan HP dan komputer berada di Wi-Fi yang sama. Jalankan `ipconfig` di komputer dan catat IPv4 adapter Wi-Fi. Izinkan Python di Windows Firewall untuk jaringan Private pada port `5001`.
+Pastikan HP dan komputer berada di Wi-Fi yang sama. Jalankan `ipconfig` di komputer dan catat IPv4 adapter Wi-Fi. Izinkan Python di Windows Firewall untuk jaringan Private pada port `5000`.
 
 Pastikan HP muncul di `flutter devices`, lalu jalankan dari terminal mobile:
 
 ```powershell
 cd mobile
 flutter pub get
-   flutter run --dart-define=API_BASE_URL=http://192.168.1.23:5001/api/v1
+   flutter run --dart-define=API_BASE_URL=http://192.168.1.23:5000/api/v1
 ```
 
 Ganti `192.168.1.23` dengan IPv4 komputer. Jika ada lebih dari satu device, tambahkan `-d DEVICE_ID`. Dari HP fisik, jangan gunakan `localhost`, `127.0.0.1`, atau `10.0.2.2`; `10.0.2.2` khusus Android emulator. Build debug/profile mengizinkan HTTP lokal, sedangkan release tidak.

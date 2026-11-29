@@ -20,6 +20,12 @@ class _NavItem {
 const _allNavItems = [
   _NavItem('/', 'Dashboard', Icons.dashboard_outlined),
   _NavItem(
+    '/kasir',
+    'POS Kasir',
+    Icons.point_of_sale_outlined,
+    permission: 'org.read',
+  ),
+  _NavItem(
     '/stok',
     'Stok & Bahan',
     Icons.inventory_2_outlined,

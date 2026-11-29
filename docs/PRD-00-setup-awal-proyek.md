@@ -73,7 +73,7 @@ Fase ini **tidak** mengerjakan fitur bisnis seperti POS, approval, laporan, atau
 ## 6. Asumsi dan ketergantungan
 
 - Pengembangan di mesin lokal memakai XAMPP MySQL/MariaDB.
-- Port default: MySQL `3306`, Flask `5001`, Vite `5173`.
+- Port default: MySQL `3306`, Flask `5000`, Vite `5173`.
 - Versi acuan: Python 3.12, Node 20 LTS, Flutter 3.x stable, MySQL 8.
 - Tidak ada layanan cloud atau kredensial pihak ketiga.
 - Design system web mengikuti [`tasks/frontend/design-system.md`](tasks/frontend/design-system.md) dan mockup [`mockup-dashboard.html`](mockup-dashboard.html).
@@ -323,8 +323,8 @@ Fase 0 dinyatakan selesai bila seluruh skenario berikut lulus:
 | `DB_DSS_URL` | `.../geprek_dss` | Koneksi DSS |
 | `DB_ES_URL` | `.../geprek_es` | Koneksi ES |
 | `DB_EIS_URL` | `.../geprek_eis` | Koneksi EIS |
-| `VITE_API_BASE_URL` | `/api/v1` | Web via Vite proxy |
-| `API_BASE_URL` | `http://10.0.2.2:5001/api/v1` | Mobile (dart-define) |
+| `VITE_API_BASE_URL` | `http://localhost:5000/api/v1` | Web |
+| `API_BASE_URL` | `http://10.0.2.2:5000/api/v1` | Mobile (dart-define) |
 
 ### 15.2 Akun demo (development)
 
@@ -369,7 +369,7 @@ npm run dev
 # mobile, terminal terpisah (alamat HP fisik memakai IPv4 komputer)
 cd mobile
 flutter pub get
-flutter run --dart-define=API_BASE_URL=http://192.168.1.23:5001/api/v1
+flutter run --dart-define=API_BASE_URL=http://192.168.1.23:5000/api/v1
 ```
 
 ### 15.5 Dokumen terkait

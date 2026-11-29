@@ -9,6 +9,7 @@ import 'features/customer/customer_home_page.dart';
 import 'features/dashboard/dashboard_page.dart';
 import 'features/placeholder/forbidden_page.dart';
 import 'features/placeholder/placeholder_page.dart';
+import 'features/pos/pos_page.dart';
 import 'features/shell/app_shell.dart';
 import 'features/splash/splash_page.dart';
 
@@ -65,6 +66,10 @@ class _GeprekAppState extends ConsumerState<GeprekApp> {
             GoRoute(
               path: '/',
               builder: (context, state) => const DashboardPage(),
+            ),
+            GoRoute(
+              path: '/kasir',
+              builder: (context, state) => const PosPage(),
             ),
             GoRoute(
               path: '/stok',

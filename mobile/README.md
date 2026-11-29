@@ -8,12 +8,12 @@ Start MySQL di XAMPP, jalankan backend dari folder `backend` dengan `python wsgi
 
 ```powershell
 flutter pub get
-flutter run --dart-define=API_BASE_URL=http://192.168.1.23:5001/api/v1
+flutter run --dart-define=API_BASE_URL=http://192.168.1.23:5000/api/v1
 ```
 
-Ganti IP contoh dengan hasil `ipconfig` pada komputer. Pastikan HP terlihat di `flutter devices` dan Windows Firewall mengizinkan Python pada port `5001` untuk jaringan Private. Jika lebih dari satu device tersambung, tambahkan `-d DEVICE_ID`.
+Ganti IP contoh dengan hasil `ipconfig` pada komputer. Pastikan HP terlihat di `flutter devices` dan Windows Firewall mengizinkan Python pada port `5000` untuk jaringan Private. Jika lebih dari satu device tersambung, tambahkan `-d DEVICE_ID`.
 
-Untuk Android emulator, gunakan `http://10.0.2.2:5001/api/v1`. HP fisik memakai IP Wi-Fi komputer, bukan `localhost`, `127.0.0.1`, atau `10.0.2.2`.
+Untuk Android emulator, gunakan `http://10.0.2.2:5000/api/v1`. HP fisik memakai IP Wi-Fi komputer, bukan `localhost`, `127.0.0.1`, atau `10.0.2.2`.
 
 Mode fixture tanpa backend:
 

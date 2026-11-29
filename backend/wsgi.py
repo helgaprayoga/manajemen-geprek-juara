@@ -69,7 +69,7 @@ if __name__ == "__main__":
         start_scheduler(app, force=True)
     app.run(
         host=os.getenv("FLASK_HOST", "0.0.0.0"),
-        port=int(os.getenv("PORT", "5001")),
+        port=int(os.getenv("PORT", "5000")),
         debug=bool(app.config.get("DEBUG", False)),
         use_reloader=False,
     )

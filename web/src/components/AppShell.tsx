@@ -1,0 +1,263 @@
+import { useQuery } from "@tanstack/react-query";
+import {
+  BarChart3,
+  Bell,
+  BookOpen,
+  ChevronDown,
+  ClipboardCheck,
+  Crown,
+  HelpCircle,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Package,
+  Search,
+  Settings,
+  ShoppingCart,
+  Sparkles,
+  Stethoscope,
+  Users,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import { NavLink, Outlet } from "react-router-dom";
+import { useState } from "react";
+
+import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { cn, hasPermission, initials } from "@/lib/utils";
+import { useScope } from "@/lib/use-scope";
+
+interface NavItem {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  permission?: string;
+}
+
+const NAV: NavItem[] = [
+  { to: "/", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/stok", label: "Stok & Bahan", icon: Package, permission: "org.read" },
+  { to: "/pesanan", label: "Pesanan", icon: ShoppingCart },
+  {
+    to: "/approval",
+    label: "Approval",
+    icon: ClipboardCheck,
+    permission: "approvals.read",
+  },
+  { to: "/laporan", label: "Laporan", icon: BarChart3, permission: "reports.read" },
+  { to: "/knowledge", label: "Knowledge", icon: BookOpen, permission: "knowledge.read" },
+  { to: "/dss", label: "Rekomendasi", icon: Sparkles, permission: "decision.read" },
+  { to: "/expert", label: "Expert", icon: Stethoscope, permission: "expert.read" },
+  { to: "/eksekutif", label: "Eksekutif", icon: Crown, permission: "executive.read" },
+  { to: "/pengguna", label: "Pengguna", icon: Users, permission: "users.read" },
+  { to: "/pengaturan", label: "Pengaturan", icon: Settings },
+];
+
+const ROLE_LABEL: Record<string, string> = {
+  owner: "Owner",
+  admin_pusat: "Admin Pusat",
+  finance: "Finance",
+  procurement: "Procurement",
+  gudang_pusat: "Gudang Pusat",
+  area_manager: "Area Manager",
+  store_manager: "Store Manager",
+  staf_gudang: "Staf Gudang",
+  kasir: "Kasir",
+};
+
+function roleLabel(roles: string[]) {
+  if (roles.length === 0) return "Pengguna";
+  return roles.map((role) => ROLE_LABEL[role] ?? role).join(", ");
+}
+
+export function AppShell() {
+  const { user, me, logout } = useAuth();
+  const [open, setOpen] = useState(false);
+  const { branchId, setBranchId } = useScope();
+
+  const permissions = user?.permissions ?? [];
+  const canReadOrg = hasPermission(permissions, "org.read");
+
+  const branches = useQuery({
+    queryKey: ["branches"],
+    queryFn: api.branches,
+    enabled: canReadOrg,
+    retry: false,
+  });
+
+  const health = useQuery({
+    queryKey: ["health"],
+    queryFn: api.health,
+    refetchInterval: 60_000,
+    retry: false,
+  });
+
+  const nav = NAV.filter(
+    (item) => !item.permission || hasPermission(permissions, item.permission),
+  );
+
+  return (
+    <div className="min-h-screen bg-bg lg:flex">
+      {open && (
+        <button
+          type="button"
+          aria-label="Tutup menu"
+          className="fixed inset-0 z-30 bg-ink/30 lg:hidden"
+          onClick={() => setOpen(false)}
+        />
+      )}
+
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-border bg-surface transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0",
+          open ? "translate-x-0" : "-translate-x-full",
+        )}
+      >
+        <div className="flex h-16 items-center justify-between px-3">
+          <NavLink to="/" className="flex items-center gap-3" onClick={() => setOpen(false)}>
+            <span className="grid h-10 w-10 place-items-center rounded-[12px] bg-brand font-display text-sm font-extrabold text-white">
+              GJ
+            </span>
+            <span>
+              <span className="block font-display text-base font-bold leading-tight text-ink">
+                Geprek Juara
+              </span>
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
+                Manajemen
+              </span>
+            </span>
+          </NavLink>
+          <button
+            type="button"
+            className="grid h-9 w-9 place-items-center rounded-control text-muted hover:bg-surface-2 lg:hidden"
+            aria-label="Tutup sidebar"
+            onClick={() => setOpen(false)}
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-3">
+          <p className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-2">
+            Menu utama
+          </p>
+          {nav.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === "/"}
+                onClick={() => setOpen(false)}
+                className={({ isActive }) =>
+                  cn(
+                    "flex items-center gap-3 rounded-control px-3 py-2.5 text-sm font-medium transition-colors",
+                    isActive
+                      ? "bg-brand-soft text-brand"
+                      : "text-ink-2 hover:bg-surface-2 hover:text-ink",
+                  )
+                }
+              >
+                <Icon className="h-[18px] w-[18px] shrink-0" />
+                <span>{item.label}</span>
+              </NavLink>
+            );
+          })}
+        </nav>
+
+        <div className="border-t border-border p-3">
+          <div className="flex items-center gap-3 rounded-control bg-surface-2 p-2.5">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">
+              {initials(user?.full_name ?? "")}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-ink">{user?.full_name}</p>
+              <p className="truncate text-xs text-muted">{roleLabel(user?.roles ?? [])}</p>
+            </div>
+            <button
+              type="button"
+              onClick={logout}
+              aria-label="Keluar"
+              className="grid h-8 w-8 place-items-center rounded-control text-muted hover:bg-surface hover:text-danger-ink"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border bg-surface px-4 sm:px-6">
+          <button
+            type="button"
+            className="grid h-9 w-9 place-items-center rounded-control text-ink-2 hover:bg-surface-2 lg:hidden"
+            aria-label="Buka menu"
+            onClick={() => setOpen(true)}
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+
+          <div className="relative hidden sm:block">
+            <select
+              value={branchId}
+              onChange={(event) => setBranchId(event.target.value)}
+              className="h-9 appearance-none rounded-control border border-border-strong bg-surface pl-3 pr-9 text-sm font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
+            >
+              <option value="all">{me?.scope_all ? "Semua cabang" : "Cabang saya"}</option>
+              {branches.data?.map((branch) => (
+                <option key={branch.id} value={String(branch.id)}>
+                  {branch.name}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+          </div>
+
+          <div className="relative ml-auto hidden w-64 md:block">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-2" />
+            <input
+              type="search"
+              placeholder="Cari menu, pesanan, cabang..."
+              className="h-9 w-full rounded-control border border-border-strong bg-surface-2 pl-9 pr-3 text-sm text-ink placeholder:text-muted-2 focus:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
+            />
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <span
+              className={cn(
+                "mr-1 hidden h-2 w-2 rounded-full sm:block",
+                health.data?.status === "ok" ? "bg-chart-green" : "bg-chart-amber",
+              )}
+            />
+            <span className="mr-2 hidden text-xs text-muted sm:block">
+              {health.data?.status === "ok" ? "Sistem normal" : "Sistem terganggu"}
+            </span>
+            <button
+              type="button"
+              aria-label="Bantuan"
+              className="grid h-9 w-9 place-items-center rounded-control text-muted hover:bg-surface-2 hover:text-ink"
+            >
+              <HelpCircle className="h-[18px] w-[18px]" />
+            </button>
+            <button
+              type="button"
+              aria-label="Notifikasi"
+              className="relative grid h-9 w-9 place-items-center rounded-control text-muted hover:bg-surface-2 hover:text-ink"
+            >
+              <Bell className="h-[18px] w-[18px]" />
+              <span className="absolute right-2 top-2 h-2 w-2 rounded-full border-2 border-surface bg-brand" />
+            </button>
+            <span className="ml-1 grid h-9 w-9 place-items-center rounded-full bg-brand text-xs font-bold text-white">
+              {initials(user?.full_name ?? "")}
+            </span>
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-content flex-1 p-4 sm:p-6 lg:p-8">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}

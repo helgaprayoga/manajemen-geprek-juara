@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geprek Juara — Dashboard Eksekutif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff;
+    --surface:#ffffff;
+    --surface-2:#fafafb;
+    --border:#ececee;
+    --border-strong:#e3e3e6;
+    --ink:#141417;
+    --ink-2:#3f3f46;
+    --muted:#71717a;
+    --muted-2:#6e6e76;
+
+    --brand:#b3121d;
+    --brand-strong:#8f0e17;
+    --brand-soft:#fcebec;
+
+    --chart-red:#dc2626;
+    --chart-green:#16a34a;
+    --chart-amber:#f59e0b;
+    --chart-blue:#2563eb;
+    --chart-purple:#7c3aed;
+
+    --green-soft:#e7f6ec;
+    --green-ink:#116b33;
+    --amber-soft:#fef3e2;
+    --amber-ink:#92400e;
+    --red-soft:#fdecec;
+    --red-ink:#b91c1c;
+
+    --radius:14px;
+    --shadow:0 1px 2px rgba(16,16,20,.04);
+
+    --font:"Manrope","Segoe UI",system-ui,-apple-system,sans-serif;
+    --font-display:"Sora","Manrope","Segoe UI",system-ui,sans-serif;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{
+    font-family:var(--font);
+    color:var(--ink);
+    background:var(--bg);
+    font-size:14px;
+    line-height:1.5;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+  ::selection{background:var(--brand-soft);color:var(--brand-strong)}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#dcdce1;border-radius:999px;border:2px solid #fff}
+  ::-webkit-scrollbar-thumb:hover{background:#c9c9cf}
+  :focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:6px}
+
+  /* ---------- Shell ---------- */
+  .app{display:flex;min-height:100vh}
+
+  .sidebar{
+    width:264px;flex:0 0 264px;
+    position:sticky;top:0;height:100vh;
+    display:flex;flex-direction:column;
+    background:var(--surface);
+    border-right:1px solid var(--border);
+    padding:20px 16px 16px;
+    z-index:20;
+  }
+  .brand{display:flex;align-items:center;gap:11px;padding:4px 6px 20px}
+  .brand-mark{
+    width:38px;height:38px;flex:0 0 38px;border-radius:11px;
+    background:var(--brand);color:#fff;
+    display:grid;place-items:center;
+    font-family:var(--font-display);font-weight:800;font-size:15px;letter-spacing:-.02em;
+  }
+  .brand-text{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+  .brand-text strong{font-family:var(--font-display);font-size:15px;font-weight:700;letter-spacing:-.02em}
+  .brand-text span{font-size:12px;color:var(--muted);margin-top:2px}
+
+  .nav{display:flex;flex-direction:column;gap:22px;overflow-y:auto;flex:1;padding-right:2px}
+  .nav-group{display:flex;flex-direction:column;gap:2px}
+  .nav-label{
+    font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--muted-2);padding:0 10px;margin-bottom:8px;
+  }
+  .nav-item{
+    display:flex;align-items:center;gap:11px;
+    padding:9px 10px;border-radius:9px;
+    color:var(--ink-2);font-size:13.5px;font-weight:500;
+    transition:background .15s ease,color .15s ease;
+    position:relative;
+  }
+  .nav-item svg{width:18px;height:18px;flex:0 0 18px;color:var(--muted)}
+  .nav-item:hover{background:var(--surface-2);color:var(--ink)}
+  .nav-item:hover svg{color:var(--ink-2)}
+  .nav-item.active{background:var(--brand-soft);color:var(--brand);font-weight:600}
+  .nav-item.active svg{color:var(--brand)}
+  .nav-count{
+    margin-left:auto;font-size:11px;font-weight:700;
+    background:var(--brand);color:#fff;
+    min-width:18px;height:18px;border-radius:999px;
+    display:grid;place-items:center;padding:0 5px;
+  }
+
+  .sidebar-foot{
+    border-top:1px solid var(--border);
+    padding-top:14px;margin-top:12px;
+    display:flex;flex-direction:column;gap:12px;
+  }
+  .sys-status{
+    display:flex;align-items:center;gap:8px;
+    font-size:12px;color:var(--muted);
+    padding:0 6px;
+  }
+  .sys-status .dot{width:7px;height:7px;border-radius:50%;background:var(--chart-green);flex:0 0 7px}
+  .mini-user{display:flex;align-items:center;gap:10px;padding:6px;border-radius:10px}
+  .mini-user:hover{background:var(--surface-2)}
+  .mini-user .meta{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .mini-user .meta strong{font-size:13px;font-weight:600}
+  .mini-user .meta span{font-size:12px;color:var(--muted)}
+  .mini-user .chev{margin-left:auto;color:var(--muted-2);width:16px;height:16px}
+
+  .avatar{
+    width:34px;height:34px;flex:0 0 34px;border-radius:50%;
+    background:#141417;color:#fff;
+    display:grid;place-items:center;
+    font-size:12px;font-weight:700;letter-spacing:.02em;
+  }
+
+  /* ---------- Main ---------- */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+
+  .topbar{
+    position:sticky;top:0;z-index:15;
+    display:flex;align-items:center;gap:16px;
+    padding:14px 32px;
+    background:#fff;
+    border-bottom:1px solid var(--border);
+  }
+  .context-select{
+    display:flex;align-items:center;gap:9px;
+    padding:8px 12px;border:1px solid var(--border-strong);border-radius:9px;
+    background:var(--surface);font-size:13px;font-weight:600;color:var(--ink);
+  }
+  .context-select svg{width:16px;height:16px;color:var(--muted)}
+  .context-select .sub{color:var(--muted);font-weight:500}
+  .context-select:hover{border-color:#cfcfd4;background:var(--surface-2)}
+
+  .topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+  .search{
+    display:flex;align-items:center;gap:8px;
+    width:260px;padding:8px 12px;
+    border:1px solid var(--border-strong);border-radius:9px;
+    background:var(--surface-2);color:var(--muted);
+  }
+  .search svg{width:16px;height:16px;flex:0 0 16px}
+  .search input{
+    border:0;background:transparent;outline:none;width:100%;
+    font-family:inherit;font-size:13px;color:var(--ink);
+  }
+  .search input::placeholder{color:var(--muted-2)}
+  .search:focus-within{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px var(--brand-soft)}
+
+  .icon-btn{
+    position:relative;width:38px;height:38px;border-radius:9px;
+    border:1px solid var(--border-strong);background:var(--surface);
+    display:grid;place-items:center;color:var(--ink-2);
+  }
+  .icon-btn svg{width:18px;height:18px}
+  .icon-btn:hover{background:var(--surface-2);border-color:#cfcfd4}
+  .icon-btn .badge{
+    position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;
+    background:var(--chart-red);border:1.5px solid #fff;
+  }
+
+  .top-user{display:flex;align-items:center;gap:10px;padding-left:12px;border-left:1px solid var(--border)}
+  .top-user .meta{display:flex;flex-direction:column;line-height:1.2}
+  .top-user .meta strong{font-size:13px;font-weight:600}
+  .top-user .meta span{font-size:12px;color:var(--muted)}
+
+  /* ---------- Content ---------- */
+  .content{padding:28px 32px 40px;max-width:1320px;width:100%;margin:0 auto}
+
+  .page-head{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+  .page-head h1{
+    font-family:var(--font-display);font-size:25px;font-weight:700;
+    letter-spacing:-.03em;line-height:1.2;
+  }
+  .page-head p{color:var(--muted);font-size:13.5px;margin-top:5px}
+  .page-actions{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .sync{
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:12px;color:var(--muted);margin-right:4px;
+  }
+  .sync .dot{width:7px;height:7px;border-radius:50%;background:var(--chart-green)}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    height:38px;padding:0 15px;border-radius:9px;
+    font-size:13px;font-weight:600;
+    border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);
+    transition:background .15s ease,border-color .15s ease;
+  }
+  .btn:hover{background:var(--surface-2);border-color:#cfcfd4}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:var(--brand-strong);border-color:var(--brand-strong)}
+  .btn svg{width:16px;height:16px}
+
+  /* ---------- KPI ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+  .kpi{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:18px 18px 16px;box-shadow:var(--shadow);
+    transition:border-color .15s ease,box-shadow .2s ease,transform .2s ease;
+  }
+  .kpi:hover{border-color:var(--border-strong);box-shadow:0 6px 20px rgba(16,16,20,.06);transform:translateY(-1px)}
+  .kpi-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .kpi-label{font-size:12.5px;font-weight:600;color:var(--muted);letter-spacing:.01em}
+  .chip{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;
+    font-variant-numeric:tabular-nums;
+  }
+  .chip.up{background:var(--green-soft);color:var(--green-ink)}
+  .chip.down{background:var(--red-soft);color:var(--red-ink)}
+  .chip.flat{background:var(--surface-2);color:var(--muted)}
+  .kpi-value{
+    font-family:var(--font-display);font-size:29px;font-weight:700;
+    letter-spacing:-.03em;line-height:1.15;margin-top:12px;
+    font-variant-numeric:tabular-nums;
+  }
+  .kpi-sub{font-size:12px;color:var(--muted);margin-top:5px}
+  .kpi-sub b{color:var(--ink-2);font-weight:600}
+
+  /* ---------- Grids ---------- */
+  .grid-2{display:grid;grid-template-columns:1.62fr 1fr;gap:16px;margin-bottom:16px}
+  .grid-3{display:grid;grid-template-columns:1.62fr 1fr;gap:16px}
+
+  .card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px 20px 18px;min-width:0;
+  }
+  .card-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+  .card-head h2{font-family:var(--font-display);font-size:15px;font-weight:700;letter-spacing:-.01em}
+  .card-head p{font-size:12px;color:var(--muted);margin-top:3px}
+  .card-head .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+
+  .seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:3px;gap:2px}
+  .seg button{
+    border:0;background:transparent;color:var(--muted);
+    font-size:12px;font-weight:600;padding:5px 10px;border-radius:6px;
+  }
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(16,16,20,.08)}
+
+  .legend{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+  .legend i{width:9px;height:9px;border-radius:2px;background:var(--chart-red);display:inline-block}
+
+  /* ---------- Chart ---------- */
+  .plot{position:relative;height:216px;margin-top:6px}
+  .gridlines{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+  .gridlines i{border-top:1px solid #f1f1f3}
+  .bars{position:absolute;inset:0;display:flex;align-items:flex-end;gap:10px}
+  .bar{
+    flex:1;height:var(--h);min-height:6px;
+    background:var(--chart-red);border-radius:6px 6px 2px 2px;
+    position:relative;transition:filter .15s ease;
+  }
+  .bar:hover{filter:brightness(.88)}
+  .bar::after{
+    content:attr(data-value);
+    position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(4px);
+    background:#141417;color:#fff;font-size:11px;font-weight:600;
+    padding:4px 8px;border-radius:6px;white-space:nowrap;
+    opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease;
+    font-variant-numeric:tabular-nums;z-index:3;
+  }
+  .bar:hover::after{opacity:1;transform:translateX(-50%) translateY(0)}
+  .xlabels{display:flex;gap:10px;margin-top:10px}
+  .xlabels span{flex:1;text-align:center;font-size:11px;color:var(--muted-2)}
+
+  /* ---------- Alerts ---------- */
+  .alerts{list-style:none;display:flex;flex-direction:column}
+  .alert{display:flex;gap:12px;padding:14px 6px;border-bottom:1px solid #f4f4f5}
+  .alert:last-child{border-bottom:0;padding-bottom:14px}
+  .alert .dot{width:8px;height:8px;border-radius:50%;flex:0 0 8px;margin-top:6px}
+  .alert .dot.red{background:var(--chart-red)}
+  .alert .dot.amber{background:var(--chart-amber)}
+  .alert .dot.blue{background:var(--chart-blue)}
+  .alert .body{min-width:0}
+  .alert .body strong{display:block;font-size:13px;font-weight:600;line-height:1.35}
+  .alert .body p{font-size:12px;color:var(--muted);margin-top:3px}
+  .alert .time{font-size:11px;color:var(--muted-2);margin-top:5px;display:block}
+
+  /* ---------- Table ---------- */
+  .table-wrap{overflow-x:auto;margin:0 -4px}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:460px}
+  thead th{
+    text-align:left;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--muted-2);padding:0 12px 10px;border-bottom:1px solid var(--border);
+    white-space:nowrap;
+  }
+  tbody td{padding:12px;border-bottom:1px solid #f4f4f5;color:var(--ink-2);vertical-align:middle}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr{transition:background .12s ease}
+  tbody tr:hover{background:var(--surface-2)}
+  .num{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600;white-space:nowrap}
+  .th-num{text-align:right}
+  .branch{display:flex;flex-direction:column;line-height:1.25}
+  .branch strong{font-size:13px;font-weight:600;color:var(--ink)}
+  .branch span{font-size:12px;color:var(--muted-2)}
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;white-space:nowrap;
+  }
+  .pill i{width:6px;height:6px;border-radius:50%;display:inline-block}
+  .pill.sehat{background:var(--green-soft);color:var(--green-ink)}
+  .pill.sehat i{background:var(--chart-green)}
+  .pill.perhatian{background:var(--amber-soft);color:var(--amber-ink)}
+  .pill.perhatian i{background:var(--chart-amber)}
+  .pill.kritis{background:var(--red-soft);color:var(--red-ink)}
+  .pill.kritis i{background:var(--chart-red)}
+
+  /* ---------- Horizontal bars ---------- */
+  .hbars{display:flex;flex-direction:column;gap:21px;margin-top:4px}
+  .hbar-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px}
+  .hbar-top strong{font-weight:600;color:var(--ink)}
+  .hbar-top .val{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
+  .hbar-top .pct{font-size:12px;color:var(--muted);margin-left:6px;font-weight:500}
+  .hbar-track{height:8px;background:var(--surface-2);border-radius:999px;margin-top:8px;overflow:hidden;border:1px solid #f2f2f4}
+  .hbar-fill{height:100%;width:var(--w);background:var(--c);border-radius:999px}
+  .hbar-total{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-top:20px;padding-top:15px;border-top:1px solid var(--border);
+    font-size:12.5px;color:var(--muted);
+  }
+  .hbar-total strong{font-family:var(--font-display);font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+  .alerts-card{display:flex;flex-direction:column}
+  .alerts{flex:1}
+  .alert-link{
+    display:inline-flex;align-items:center;gap:6px;align-self:flex-start;
+    margin-top:14px;font-size:12.5px;font-weight:600;color:var(--brand);
+  }
+  .alert-link:hover{text-decoration:underline;text-underline-offset:3px}
+
+  /* ---------- System bar ---------- */
+  .sysbar{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    margin-top:18px;padding:14px 16px;
+    background:var(--surface-2);border:1px solid var(--border);border-radius:12px;
+    font-size:12px;color:var(--muted);
+  }
+  .sysbar .label{font-weight:600;color:var(--ink-2)}
+  .sys-pill{
+    display:inline-flex;align-items:center;gap:6px;
+    background:#fff;border:1px solid var(--border-strong);border-radius:999px;
+    padding:4px 10px;font-size:12px;font-weight:600;color:var(--ink-2);
+    font-variant-numeric:tabular-nums;
+  }
+  .sys-pill i{width:6px;height:6px;border-radius:50%;background:var(--chart-green);display:inline-block}
+  .sysbar .note{margin-left:auto;color:var(--muted-2);font-size:12px}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:1180px){
+    .grid-2,.grid-3{grid-template-columns:1fr}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .search{width:200px}
+  }
+  @media (max-width:980px){
+    .sidebar{width:76px;flex-basis:76px;padding:18px 12px 14px;align-items:center}
+    .brand{padding:2px 0 18px}
+    .brand-text{display:none}
+    .nav{width:100%;align-items:center}
+    .nav-label{display:none}
+    .nav-item{justify-content:center;padding:10px;width:100%}
+    .nav-item span.txt{display:none}
+    .nav-count{display:none}
+    .sys-status{display:none}
+    .mini-user .meta,.mini-user .chev{display:none}
+    .mini-user{justify-content:center;padding:4px}
+  }
+  @media (max-width:760px){
+    .sidebar{display:none}
+    .topbar{padding:12px 18px;flex-wrap:wrap}
+    .search{display:none}
+    .content{padding:22px 18px 34px}
+    .kpis{grid-template-columns:1fr}
+    .page-head{align-items:flex-start}
+    .page-actions{width:100%;margin-left:0}
+    .top-user .meta{display:none}
+    .card-head{flex-wrap:wrap}
+    .card-head .right{margin-left:0;width:100%;justify-content:flex-start;flex-wrap:wrap}
+    .plot{height:180px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">GJ</div>
+      <div class="brand-text">
+        <strong>Geprek Juara</strong>
+        <span>Sistem Informasi</span>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Navigasi utama">
+      <div class="nav-group">
+        <p class="nav-label">Utama</p>
+        <a class="nav-item active" href="#" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
+          <span class="txt">Dashboard</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/></svg>
+          <span class="txt">Penjualan</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+          <span class="txt">Stok</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg>
+          <span class="txt">Rantai Pasok</span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <p class="nav-label">Insight</p>
+        <a class="nav-item" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          <span class="txt">Laporan</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg>
+          <span class="txt">Rekomendasi</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9h-9V3z"/><path d="M14 3.5A9 9 0 0 1 20.5 10H14V3.5z"/></svg>
+          <span class="txt">Analisis Menu</span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <p class="nav-label">Operasional</p>
+        <a class="nav-item" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>
+          <span class="txt">Approval</span>
+          <span class="nav-count">4</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2l12 5V6L3 11z"/><path d="M15 8.5a4 4 0 0 1 0 7"/><path d="M6 13v4a2 2 0 0 0 2 2h1"/></svg>
+          <span class="txt">Pengumuman</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2V5z"/><path d="M4 17h15"/></svg>
+          <span class="txt">Pengetahuan</span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <p class="nav-label">Admin</p>
+        <a class="nav-item" href="#">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          <span class="txt">Pengaturan</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="sys-status"><span class="dot"></span>7 sistem tersinkron</div>
+      <div class="mini-user">
+        <div class="avatar">RW</div>
+        <div class="meta">
+          <strong>Rina Wijaya</strong>
+          <span>Owner</span>
+        </div>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+
+    <header class="topbar">
+      <button class="context-select" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/></svg>
+        Semua Area <span class="sub">· 6 cabang</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+
+      <div class="topbar-right">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="text" placeholder="Cari cabang, menu, laporan…" aria-label="Pencarian">
+        </div>
+        <button class="icon-btn" type="button" aria-label="Notifikasi">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9z"/><path d="M10.5 21a1.5 1.5 0 0 0 3 0"/></svg>
+          <span class="badge"></span>
+        </button>
+        <div class="top-user">
+          <div class="avatar">RW</div>
+          <div class="meta">
+            <strong>Rina Wijaya</strong>
+            <span>Owner</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <div class="page-head">
+        <div>
+          <h1>Dashboard Eksekutif</h1>
+          <p>Ringkasan kinerja jaringan · 1–28 November 2026</p>
+        </div>
+        <div class="page-actions">
+          <span class="sync"><span class="dot"></span>Disinkronkan 5 menit lalu</span>
+          <button class="btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M4 19h16"/></svg>
+            Ekspor PDF
+          </button>
+          <button class="btn primary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.5"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5"/><path d="M20 20v-4h-4"/></svg>
+            Sinkronkan
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI -->
+      <section class="kpis" aria-label="Indikator utama">
+        <article class="kpi">
+          <div class="kpi-head"><span class="kpi-label">Omzet</span><span class="chip up">▲ 12,4%</span></div>
+          <div class="kpi-value">Rp 2,84 M</div>
+          <div class="kpi-sub">vs <b>Rp 2,53 M</b> bulan lalu</div>
+        </article>
+        <article class="kpi">
+          <div class="kpi-head"><span class="kpi-label">Laba Ringkas</span><span class="chip up">▲ 8,1%</span></div>
+          <div class="kpi-value">Rp 612 jt</div>
+          <div class="kpi-sub">Margin bersih <b>21,5%</b></div>
+        </article>
+        <article class="kpi">
+          <div class="kpi-head"><span class="kpi-label">Food Cost</span><span class="chip up">▼ 1,4 pp</span></div>
+          <div class="kpi-value">31,2%</div>
+          <div class="kpi-sub">Target <b>≤ 33%</b> · membaik</div>
+        </article>
+        <article class="kpi">
+          <div class="kpi-head"><span class="kpi-label">Transaksi</span><span class="chip up">▲ 9,7%</span></div>
+          <div class="kpi-value">18.942</div>
+          <div class="kpi-sub">AOV <b>Rp 150 rb</b></div>
+        </article>
+      </section>
+
+      <!-- Chart + Alerts -->
+      <section class="grid-2">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Tren Omzet</h2>
+              <p>12 bulan terakhir · semua area</p>
+            </div>
+            <div class="right">
+              <span class="legend"><i></i>Omzet</span>
+              <div class="seg" role="group" aria-label="Rentang waktu">
+                <button class="on" type="button">Bulanan</button>
+                <button type="button">Kuartalan</button>
+                <button type="button">Tahunan</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="plot">
+            <div class="gridlines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="bars">
+              <div class="bar" style="--h:55%" data-value="Rp 1,90 M"></div>
+              <div class="bar" style="--h:48%" data-value="Rp 1,66 M"></div>
+              <div class="bar" style="--h:52%" data-value="Rp 1,80 M"></div>
+              <div class="bar" style="--h:50%" data-value="Rp 1,73 M"></div>
+              <div class="bar" style="--h:57%" data-value="Rp 1,97 M"></div>
+              <div class="bar" style="--h:60%" data-value="Rp 2,08 M"></div>
+              <div class="bar" style="--h:58%" data-value="Rp 2,01 M"></div>
+              <div class="bar" style="--h:66%" data-value="Rp 2,29 M"></div>
+              <div class="bar" style="--h:70%" data-value="Rp 2,43 M"></div>
+              <div class="bar" style="--h:68%" data-value="Rp 2,36 M"></div>
+              <div class="bar" style="--h:76%" data-value="Rp 2,64 M"></div>
+              <div class="bar" style="--h:84%" data-value="Rp 2,84 M"></div>
+            </div>
+          </div>
+          <div class="xlabels">
+            <span>Des</span><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>Mei</span>
+            <span>Jun</span><span>Jul</span><span>Agu</span><span>Sep</span><span>Okt</span><span>Nov</span>
+          </div>
+        </article>
+
+        <article class="card alerts-card">
+          <div class="card-head">
+            <div>
+              <h2>Peringatan Eksekutif</h2>
+              <p>3 butuh perhatian</p>
+            </div>
+          </div>
+          <ul class="alerts">
+            <li class="alert">
+              <span class="dot red"></span>
+              <div class="body">
+                <strong>Cabang Kelapa Gading rugi 2 bulan beruntun</strong>
+                <p>Margin −3,1% · perlu tinjauan biaya operasional</p>
+                <span class="time">2 jam lalu</span>
+              </div>
+            </li>
+            <li class="alert">
+              <span class="dot amber"></span>
+              <div class="body">
+                <strong>Food cost Area Surabaya naik 4,2%</strong>
+                <p>31,4% → 35,6% bulan ini · cek pemakaian bahan</p>
+                <span class="time">5 jam lalu</span>
+              </div>
+            </li>
+            <li class="alert">
+              <span class="dot amber"></span>
+              <div class="body">
+                <strong>Stok ayam Cabang Darmo di bawah minimum</strong>
+                <p>Sisa 12 kg · minimum 25 kg · ajukan permintaan darurat</p>
+                <span class="time">Hari ini, 07.15</span>
+              </div>
+            </li>
+          </ul>
+          <a class="alert-link" href="#">Buka pusat peringatan <span aria-hidden="true">→</span></a>
+        </article>
+      </section>
+
+      <!-- Table + Area bars -->
+      <section class="grid-3">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Ranking Cabang</h2>
+              <p>Berdasarkan omzet dan food cost · November 2026</p>
+            </div>
+            <div class="right">
+              <button class="btn" type="button" style="height:32px;padding:0 12px;font-size:12px">Lihat semua</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Cabang</th>
+                  <th class="th-num">Omzet</th>
+                  <th class="th-num">Food Cost</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><div class="branch"><strong>Kemang</strong><span>Jakarta</span></div></td>
+                  <td class="num">Rp 412 jt</td>
+                  <td class="num">29,8%</td>
+                  <td><span class="pill sehat"><i></i>Sehat</span></td>
+                </tr>
+                <tr>
+                  <td><div class="branch"><strong>Dago</strong><span>Bandung</span></div></td>
+                  <td class="num">Rp 356 jt</td>
+                  <td class="num">31,4%</td>
+                  <td><span class="pill sehat"><i></i>Sehat</span></td>
+                </tr>
+                <tr>
+                  <td><div class="branch"><strong>Darmo</strong><span>Surabaya</span></div></td>
+                  <td class="num">Rp 298 jt</td>
+                  <td class="num">33,9%</td>
+                  <td><span class="pill perhatian"><i></i>Perhatian</span></td>
+                </tr>
+                <tr>
+                  <td><div class="branch"><strong>Malioboro</strong><span>Yogyakarta</span></div></td>
+                  <td class="num">Rp 241 jt</td>
+                  <td class="num">36,2%</td>
+                  <td><span class="pill perhatian"><i></i>Perhatian</span></td>
+                </tr>
+                <tr>
+                  <td><div class="branch"><strong>Kelapa Gading</strong><span>Jakarta</span></div></td>
+                  <td class="num">Rp 205 jt</td>
+                  <td class="num">41,7%</td>
+                  <td><span class="pill kritis"><i></i>Kritis</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Penjualan per Area</h2>
+              <p>Kontribusi terhadap omzet jaringan</p>
+            </div>
+          </div>
+          <div class="hbars">
+            <div class="hbar">
+              <div class="hbar-top">
+                <strong>Jakarta</strong>
+                <span><span class="val">Rp 1,08 M</span><span class="pct">38%</span></span>
+              </div>
+              <div class="hbar-track"><div class="hbar-fill" style="--w:38%;--c:var(--chart-red)"></div></div>
+            </div>
+            <div class="hbar">
+              <div class="hbar-top">
+                <strong>Bandung</strong>
+                <span><span class="val">Rp 740 jt</span><span class="pct">26%</span></span>
+              </div>
+              <div class="hbar-track"><div class="hbar-fill" style="--w:26%;--c:var(--chart-green)"></div></div>
+            </div>
+            <div class="hbar">
+              <div class="hbar-top">
+                <strong>Surabaya</strong>
+                <span><span class="val">Rp 597 jt</span><span class="pct">21%</span></span>
+              </div>
+              <div class="hbar-track"><div class="hbar-fill" style="--w:21%;--c:var(--chart-amber)"></div></div>
+            </div>
+            <div class="hbar">
+              <div class="hbar-top">
+                <strong>Yogyakarta</strong>
+                <span><span class="val">Rp 426 jt</span><span class="pct">15%</span></span>
+              </div>
+              <div class="hbar-track"><div class="hbar-fill" style="--w:15%;--c:var(--chart-blue)"></div></div>
+            </div>
+          </div>
+          <div class="hbar-total">
+            <span>Total jaringan</span>
+            <strong>Rp 2,84 M</strong>
+          </div>
+        </article>
+      </section>
+
+      <!-- System bar -->
+      <div class="sysbar">
+        <span class="label">Sistem aktif</span>
+        <span class="sys-pill"><i></i>TPS</span>
+        <span class="sys-pill"><i></i>OAS</span>
+        <span class="sys-pill"><i></i>KMS</span>
+        <span class="sys-pill"><i></i>MIS</span>
+        <span class="sys-pill"><i></i>DSS</span>
+        <span class="sys-pill"><i></i>ES</span>
+        <span class="sys-pill"><i></i>EIS</span>
+        <span class="note">Data EIS diperbarui harian · sinkronisasi terakhir 08.42 WIB</span>
+      </div>
+
+    </main>
+  </div>
+</div>
+</body>
+</html>

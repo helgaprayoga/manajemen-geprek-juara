@@ -1,0 +1,54 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #fafafb;
+  --border: #ececee;
+  --border-strong: #e3e3e6;
+  --ink: #141417;
+  --ink-2: #3f3f46;
+  --muted: #71717a;
+  --muted-2: #6e6e76;
+  --brand: #b3121d;
+  --brand-strong: #8f0e17;
+  --brand-soft: #fcebec;
+  --chart-red: #dc2626;
+  --chart-green: #16a34a;
+  --chart-amber: #f59e0b;
+  --chart-blue: #2563eb;
+  --chart-purple: #7c3aed;
+  --green-soft: #e7f6ec;
+  --green-ink: #116b33;
+  --amber-soft: #fef3e2;
+  --amber-ink: #92400e;
+  --red-soft: #fdecec;
+  --red-ink: #b91c1c;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+  }
+
+  * {
+    border-color: var(--border);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}

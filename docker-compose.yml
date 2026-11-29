@@ -1,0 +1,78 @@
+name: geprekjuara
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass}
+      TZ: Asia/Jakarta
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    environment:
+      FLASK_ENV: development
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-change-me-please-32-bytes-min}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-secret-change-me-please-32-bytes-min}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://localhost:8080}
+      SCHEDULER_ENABLED: "1"
+      DB_TPS_URL: ${DB_TPS_URL:-}
+      DB_OAS_URL: ${DB_OAS_URL:-}
+      DB_KMS_URL: ${DB_KMS_URL:-}
+      DB_MIS_URL: ${DB_MIS_URL:-}
+      DB_DSS_URL: ${DB_DSS_URL:-}
+      DB_ES_URL: ${DB_ES_URL:-}
+      DB_EIS_URL: ${DB_EIS_URL:-}
+    ports:
+      - "5000:5000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+    command: >
+      sh -c "flask --app wsgi db upgrade &&
+             flask --app wsgi seed all &&
+             flask --app wsgi run --host 0.0.0.0 --port 5000"
+
+  web:
+    build:
+      context: ./web
+      target: dev
+    restart: unless-stopped
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:5000/api/v1}
+      VITE_USE_MOCK: ${VITE_USE_MOCK:-false}
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    volumes:
+      - ./web:/app
+      - web_node_modules:/app/node_modules
+
+volumes:
+  mysql_data:
+  web_node_modules:

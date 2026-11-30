@@ -51,29 +51,155 @@ const NAV: NavItem[] = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, group: "Utama" },
   { to: "/pesanan", label: "Pesanan", icon: ShoppingCart, group: "Utama" },
   { to: "/stok", label: "Stok & Bahan", icon: Package, group: "Utama", permission: "org.read" },
-  { to: "/laporan", label: "Laporan", icon: BarChart3, group: "Insight", permission: "reports.read" },
-  { to: "/dss", label: "Rekomendasi", icon: Sparkles, group: "Insight", permission: "decision.read" },
-  { to: "/expert", label: "Expert", icon: Stethoscope, group: "Insight", permission: "expert.read" },
-  { to: "/permintaan-stok", label: "Permintaan Stok", icon: ClipboardList, group: "Operasional", permission: "org.read" },
-  { to: "/penerimaan", label: "Goods Receipt", icon: ArrowDownToLine, group: "Operasional", permission: "org.read" },
-  { to: "/pesanan-supplier", label: "Bahan Segar", icon: Truck, group: "Operasional", permission: "org.read" },
-  { to: "/opname", label: "Stok Opname", icon: ClipboardCheck, group: "Operasional", permission: "org.read" },
-  { to: "/pengiriman", label: "Delivery Order", icon: Truck, group: "Operasional", permission: "org.read" },
-  { to: "/purchase-orders", label: "Purchase Order", icon: FileText, group: "Operasional", permission: "org.read" },
-  { to: "/pengeluaran", label: "Biaya Operasional", icon: Wallet, group: "Operasional", permission: "org.read" },
-  { to: "/approval", label: "Approval", icon: ClipboardCheck, group: "Operasional", permission: "approvals.read" },
-  { to: "/pengumuman", label: "Pengumuman", icon: Megaphone, group: "Operasional", permission: "users.read" },
-  { to: "/shift", label: "Jadwal Shift", icon: Clock3, group: "Operasional", permission: "org.read" },
-  { to: "/absensi", label: "Rekap Absensi", icon: UserCheck, group: "Operasional", permission: "org.read" },
+  {
+    to: "/laporan",
+    label: "Laporan",
+    icon: BarChart3,
+    group: "Insight",
+    permission: "reports.read",
+  },
+  {
+    to: "/dss",
+    label: "Rekomendasi",
+    icon: Sparkles,
+    group: "Insight",
+    permission: "decision.read",
+  },
+  {
+    to: "/expert",
+    label: "Expert",
+    icon: Stethoscope,
+    group: "Insight",
+    permission: "expert.read",
+  },
+  {
+    to: "/permintaan-stok",
+    label: "Permintaan Stok",
+    icon: ClipboardList,
+    group: "Operasional",
+    permission: "org.read",
+  },
+  {
+    to: "/penerimaan",
+    label: "Goods Receipt",
+    icon: ArrowDownToLine,
+    group: "Operasional",
+    permission: "org.read",
+  },
+  {
+    to: "/pesanan-supplier",
+    label: "Bahan Segar",
+    icon: Truck,
+    group: "Operasional",
+    permission: "org.read",
+  },
+  {
+    to: "/opname",
+    label: "Stok Opname",
+    icon: ClipboardCheck,
+    group: "Operasional",
+    permission: "org.read",
+  },
+  {
+    to: "/pengiriman",
+    label: "Delivery Order",
+    icon: Truck,
+    group: "Operasional",
+    permission: "org.read",
+  },
+  {
+    to: "/purchase-orders",
+    label: "Purchase Order",
+    icon: FileText,
+    group: "Operasional",
+    permission: "org.read",
+  },
+  {
+    to: "/pengeluaran",
+    label: "Biaya Operasional",
+    icon: Wallet,
+    group: "Operasional",
+    permission: "org.read",
+  },
+  {
+    to: "/approval",
+    label: "Approval",
+    icon: ClipboardCheck,
+    group: "Operasional",
+    permission: "approvals.read",
+  },
+  {
+    to: "/pengumuman",
+    label: "Pengumuman",
+    icon: Megaphone,
+    group: "Operasional",
+    permission: "users.read",
+  },
+  {
+    to: "/shift",
+    label: "Jadwal Shift",
+    icon: Clock3,
+    group: "Operasional",
+    permission: "org.read",
+  },
+  {
+    to: "/absensi",
+    label: "Rekap Absensi",
+    icon: UserCheck,
+    group: "Operasional",
+    permission: "org.read",
+  },
   { to: "/cuti", label: "Cuti & Izin", icon: Clock3, group: "Operasional", permission: "org.read" },
-  { to: "/knowledge", label: "Knowledge", icon: BookOpen, group: "Operasional", permission: "knowledge.read" },
-  { to: "/master/menu", label: "Master Menu", icon: Sparkles, group: "Admin", permission: "users.read" },
-  { to: "/master/bahan", label: "Master Bahan", icon: Package, group: "Admin", permission: "users.read" },
-  { to: "/master/organisasi", label: "Master Organisasi", icon: Users, group: "Admin", permission: "users.read" },
-  { to: "/master/supplier", label: "Usulan Supplier", icon: ShieldCheck, group: "Admin", permission: "approvals.read" },
+  {
+    to: "/knowledge",
+    label: "Knowledge",
+    icon: BookOpen,
+    group: "Operasional",
+    permission: "knowledge.read",
+  },
+  {
+    to: "/master/menu",
+    label: "Master Menu",
+    icon: Sparkles,
+    group: "Admin",
+    permission: "users.read",
+  },
+  {
+    to: "/master/bahan",
+    label: "Master Bahan",
+    icon: Package,
+    group: "Admin",
+    permission: "users.read",
+  },
+  {
+    to: "/master/organisasi",
+    label: "Master Organisasi",
+    icon: Users,
+    group: "Admin",
+    permission: "users.read",
+  },
+  {
+    to: "/master/supplier",
+    label: "Usulan Supplier",
+    icon: ShieldCheck,
+    group: "Admin",
+    permission: "approvals.read",
+  },
   { to: "/pengguna", label: "Pengguna", icon: Users, group: "Admin", permission: "users.read" },
-  { to: "/cakupan-pengguna", label: "Cakupan Akses", icon: KeyRound, group: "Admin", permission: "users.read" },
-  { to: "/audit-log", label: "Audit Log", icon: Activity, group: "Admin", permission: "users.read" },
+  {
+    to: "/cakupan-pengguna",
+    label: "Cakupan Akses",
+    icon: KeyRound,
+    group: "Admin",
+    permission: "users.read",
+  },
+  {
+    to: "/audit-log",
+    label: "Audit Log",
+    icon: Activity,
+    group: "Admin",
+    permission: "users.read",
+  },
   { to: "/pengaturan", label: "Pengaturan", icon: Settings, group: "Admin" },
 ];
 
@@ -100,7 +226,9 @@ export function AppShell() {
   const { user, me, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const [branchSelectOpen, setBranchSelectOpen] = useState(false);
-  const [unreadNotifications, setUnreadNotifications] = useState(() => Number(localStorage.getItem(NOTIFICATION_UNREAD_KEY) ?? "3"));
+  const [unreadNotifications, setUnreadNotifications] = useState(() =>
+    Number(localStorage.getItem(NOTIFICATION_UNREAD_KEY) ?? "3"),
+  );
   const { branchId, setBranchId } = useScope();
 
   useEffect(() => {
@@ -129,9 +257,7 @@ export function AppShell() {
     retry: false,
   });
 
-  const nav = NAV.filter(
-    (item) => !item.permission || hasPermission(permissions, item.permission),
-  );
+  const nav = NAV.filter((item) => !item.permission || hasPermission(permissions, item.permission));
 
   return (
     <div className="min-h-screen bg-bg lg:flex">
@@ -300,11 +426,19 @@ export function AppShell() {
               className="relative grid h-9 w-9 place-items-center rounded-control text-muted hover:bg-surface-2 hover:text-ink"
             >
               <Bell className="h-[18px] w-[18px]" />
-              {unreadNotifications > 0 && <span className="absolute -right-1 -top-1 z-10 grid h-4 w-5 place-items-center rounded-full border-2 border-surface bg-brand text-[9px] font-bold leading-3 text-white">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}
+              {unreadNotifications > 0 && (
+                <span className="absolute -right-1 -top-1 z-10 grid h-4 w-5 place-items-center rounded-full border-2 border-surface bg-brand text-[9px] font-bold leading-3 text-white">
+                  {unreadNotifications > 9 ? "9+" : unreadNotifications}
+                </span>
+              )}
             </Link>
-            <span className="ml-1 grid h-9 w-9 place-items-center rounded-full bg-brand text-xs font-bold text-white">
+            <Link
+              to="/profil"
+              aria-label="Buka profil"
+              className="ml-1 grid h-9 w-9 place-items-center rounded-full bg-brand text-xs font-bold text-white hover:bg-brand-strong"
+            >
               {initials(user?.full_name ?? "")}
-            </span>
+            </Link>
           </div>
         </header>
 

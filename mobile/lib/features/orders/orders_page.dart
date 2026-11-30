@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
@@ -227,88 +228,92 @@ class _OrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  order.code,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-              ),
-              _StatusChip(status: order.status),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(
-            [
-              order.customerName ?? 'Kasir',
-              order.channel == OrderChannel.customer
-                  ? 'Pesanan pelanggan'
-                  : 'Transaksi kasir',
-              formatTime(order.createdAt),
-              order.orderType == OrderType.dineIn ? 'Dine in' : 'Take away',
-            ].join(' · '),
-            style: const TextStyle(fontSize: 11, color: AppColors.muted),
-          ),
-          const Divider(height: 18),
-          for (final line in order.lines)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 2),
-              child: Row(
-                children: [
-                  Text(
-                    '${line.quantity}x',
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(line.name)),
-                  Text(formatRupiah(line.total)),
-                ],
-              ),
-            ),
-          const Divider(height: 18),
-          Row(
-            children: [
-              const Text(
-                'Total',
-                style: TextStyle(fontWeight: FontWeight.w700),
-              ),
-              const Spacer(),
-              Text(
-                formatRupiah(order.total),
-                style: const TextStyle(fontWeight: FontWeight.w800),
-              ),
-            ],
-          ),
-          if (order.cancelReason != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              'Alasan: ${order.cancelReason}',
-              style: const TextStyle(fontSize: 11, color: AppColors.danger),
-            ),
-          ],
-          if (actions.isNotEmpty) ...[
-            const SizedBox(height: 12),
+    return InkWell(
+      onTap: () => context.push('/pesanan/${order.id}'),
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             Row(
               children: [
-                for (var index = 0; index < actions.length; index++) ...[
-                  if (index > 0) const SizedBox(width: 8),
-                  Expanded(child: actions[index]),
-                ],
+                Expanded(
+                  child: Text(
+                    order.code,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                _StatusChip(status: order.status),
               ],
             ),
+            const SizedBox(height: 2),
+            Text(
+              [
+                order.customerName ?? 'Kasir',
+                order.channel == OrderChannel.customer
+                    ? 'Pesanan pelanggan'
+                    : 'Transaksi kasir',
+                formatTime(order.createdAt),
+                order.orderType == OrderType.dineIn ? 'Dine in' : 'Take away',
+              ].join(' · '),
+              style: const TextStyle(fontSize: 11, color: AppColors.muted),
+            ),
+            const Divider(height: 18),
+            for (final line in order.lines)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Row(
+                  children: [
+                    Text(
+                      '${line.quantity}x',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text(line.name)),
+                    Text(formatRupiah(line.total)),
+                  ],
+                ),
+              ),
+            const Divider(height: 18),
+            Row(
+              children: [
+                const Text(
+                  'Total',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const Spacer(),
+                Text(
+                  formatRupiah(order.total),
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ],
+            ),
+            if (order.cancelReason != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Alasan: ${order.cancelReason}',
+                style: const TextStyle(fontSize: 11, color: AppColors.danger),
+              ),
+            ],
+            if (actions.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  for (var index = 0; index < actions.length; index++) ...[
+                    if (index > 0) const SizedBox(width: 8),
+                    Expanded(child: actions[index]),
+                  ],
+                ],
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

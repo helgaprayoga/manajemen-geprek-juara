@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
 import '../../core/theme.dart';
@@ -231,68 +232,72 @@ class _TransactionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  order.code,
+    return InkWell(
+      onTap: () => context.push('/transaksi/${order.id}'),
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    order.code,
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                Text(
+                  formatRupiah(order.total),
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
-              ),
+              ],
+            ),
+            const SizedBox(height: 2),
+            Text(
+              [
+                formatTime(order.createdAt),
+                order.paymentMethod == PaymentMethod.cash ? 'Tunai' : 'QRIS',
+                order.orderType == OrderType.dineIn ? 'Dine in' : 'Take away',
+                '${order.itemCount} item',
+              ].join(' · '),
+              style: const TextStyle(fontSize: 11, color: AppColors.muted),
+            ),
+            if (voidRequest != null) ...[
+              const SizedBox(height: 6),
               Text(
-                formatRupiah(order.total),
-                style: const TextStyle(fontWeight: FontWeight.w800),
+                'Void: ${voidRequest!.status.label}',
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.brand,
+                ),
               ),
             ],
-          ),
-          const SizedBox(height: 2),
-          Text(
-            [
-              formatTime(order.createdAt),
-              order.paymentMethod == PaymentMethod.cash ? 'Tunai' : 'QRIS',
-              order.orderType == OrderType.dineIn ? 'Dine in' : 'Take away',
-              '${order.itemCount} item',
-            ].join(' · '),
-            style: const TextStyle(fontSize: 11, color: AppColors.muted),
-          ),
-          if (voidRequest != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              'Void: ${voidRequest!.status.label}',
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: AppColors.brand,
+            if (onVoid != null) ...[
+              const SizedBox(height: 6),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed:
+                      order.status == OrderStatus.completed ||
+                          order.status == OrderStatus.confirmed ||
+                          order.status == OrderStatus.ready
+                      ? onVoid
+                      : null,
+                  icon: const Icon(Icons.undo, size: 16),
+                  label: const Text('Ajukan void'),
+                ),
               ),
-            ),
+            ],
           ],
-          if (onVoid != null) ...[
-            const SizedBox(height: 6),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed:
-                    order.status == OrderStatus.completed ||
-                        order.status == OrderStatus.confirmed ||
-                        order.status == OrderStatus.ready
-                    ? onVoid
-                    : null,
-                icon: const Icon(Icons.undo, size: 16),
-                label: const Text('Ajukan void'),
-              ),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }

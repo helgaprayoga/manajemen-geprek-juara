@@ -90,14 +90,16 @@ class AppShell extends ConsumerWidget {
             icon: const Icon(Icons.help_outline),
           ),
           IconButton(
-            tooltip: 'Pengumuman',
-            onPressed: () => context.go('/shift'),
+            tooltip: 'Notifikasi',
+            onPressed: () => context.go('/notifikasi'),
             icon: const Icon(Icons.notifications_none),
           ),
           PopupMenuButton<String>(
             tooltip: 'Akun',
             onSelected: (value) {
-              if (value == 'logout') {
+              if (value == 'profile') {
+                context.go('/profil');
+              } else if (value == 'logout') {
                 ref.read(authControllerProvider.notifier).logout();
               }
             },
@@ -125,6 +127,16 @@ class AppShell extends ConsumerWidget {
                 ),
               ),
               const PopupMenuDivider(),
+              const PopupMenuItem<String>(
+                value: 'profile',
+                child: Row(
+                  children: [
+                    Icon(Icons.person_outline, size: 18),
+                    SizedBox(width: 8),
+                    Text('Profil saya'),
+                  ],
+                ),
+              ),
               const PopupMenuItem<String>(
                 value: 'logout',
                 child: Row(

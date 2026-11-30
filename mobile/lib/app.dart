@@ -14,10 +14,15 @@ import 'features/customer/customer_profile_page.dart';
 import 'features/customer/customer_shell.dart';
 import 'features/customer/recommendation_page.dart';
 import 'features/knowledge/knowledge_page.dart';
+import 'features/notifications/notification_center_page.dart';
 import 'features/orders/orders_page.dart';
+import 'features/orders/order_detail_page.dart';
+import 'features/orders/transaction_detail_page.dart';
 import 'features/orders/transactions_page.dart';
+import 'features/orders/void_refund_page.dart';
 import 'features/placeholder/forbidden_page.dart';
 import 'features/pos/pos_page.dart';
+import 'features/profile/staff_profile_page.dart';
 import 'features/shell/app_shell.dart';
 import 'features/splash/splash_page.dart';
 import 'features/workforce/workforce_page.dart';
@@ -101,6 +106,11 @@ class _GeprekAppState extends ConsumerState<GeprekApp> {
               builder: (context, state) => const CustomerOrdersPage(),
             ),
             GoRoute(
+              path: '/pelanggan/pesanan/:orderId',
+              builder: (context, state) =>
+                  OrderDetailPage(orderId: state.pathParameters['orderId']!),
+            ),
+            GoRoute(
               path: '/pelanggan/profil',
               builder: (context, state) => const CustomerProfilePage(),
             ),
@@ -119,8 +129,24 @@ class _GeprekAppState extends ConsumerState<GeprekApp> {
               builder: (context, state) => const OrdersPage(),
             ),
             GoRoute(
+              path: '/pesanan/:orderId',
+              builder: (context, state) =>
+                  OrderDetailPage(orderId: state.pathParameters['orderId']!),
+            ),
+            GoRoute(
               path: '/transaksi',
               builder: (context, state) => const TransactionsPage(),
+            ),
+            GoRoute(
+              path: '/transaksi/:orderId',
+              builder: (context, state) => TransactionDetailPage(
+                orderId: state.pathParameters['orderId']!,
+              ),
+            ),
+            GoRoute(
+              path: '/transaksi/:orderId/void',
+              builder: (context, state) =>
+                  VoidRefundPage(orderId: state.pathParameters['orderId']!),
             ),
             GoRoute(
               path: '/shift',
@@ -129,6 +155,14 @@ class _GeprekAppState extends ConsumerState<GeprekApp> {
             GoRoute(
               path: '/sop',
               builder: (context, state) => const KnowledgePage(),
+            ),
+            GoRoute(
+              path: '/profil',
+              builder: (context, state) => const StaffProfilePage(),
+            ),
+            GoRoute(
+              path: '/notifikasi',
+              builder: (context, state) => const NotificationCenterPage(),
             ),
           ],
         ),

@@ -39,3 +39,15 @@ Dua aplikasi:
 - Web responsif: sidebar menjadi rail ikon di tablet, hilang di ponsel.
 - Token dan komponen mengikuti [design-system.md](design-system.md); jangan menulis hex baru di komponen.
 - Referensi visual: [design-system.md](design-system.md) dan [`../../mockup-dashboard.html`](../../mockup-dashboard.html).
+
+## Aturan Modular Monolith
+
+Setiap task frontend wajib mengikuti batas modul backend yang ditetapkan PRD:
+
+- Web menempatkan layar, query, mutation, schema, dan adapter di `web/src/features/<modul>/`; mobile memakai `mobile/lib/features/<modul>/`.
+- `components/ui`, `features/_shared`, `lib/api`, auth, routing, dan util hanya berisi fondasi atau presentasi lintas modul; logika domain tidak ditempatkan di sana.
+- Modul hanya memakai API/typed contract publik modul lain. Jangan mengimpor repository, model, state store, atau implementasi internal modul lain.
+- Lintas modul mengikuti boundary backend dan event/workflow yang ditetapkan PRD; frontend tidak mengubah status domain modul lain secara langsung.
+- Permission dan scope harus diterapkan pada route, query, mutation, serta server response; menyembunyikan menu saja tidak cukup.
+- Mock adapter wajib meniru kontrak API produksi agar dapat diganti tanpa memindahkan UI atau logika domain.
+- Setiap perubahan task harus menyebutkan modul yang disentuh dan menambahkan test untuk adapter, state, atau aturan lintas modul yang baru.

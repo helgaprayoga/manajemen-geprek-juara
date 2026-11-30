@@ -1,11 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import {
+  ArrowDownToLine,
   BarChart3,
   Bell,
   BookOpen,
   ChevronDown,
   ClipboardCheck,
+  ClipboardList,
   Crown,
+  FileText,
   HelpCircle,
   LayoutDashboard,
   LogOut,
@@ -16,7 +19,10 @@ import {
   ShoppingCart,
   Sparkles,
   Stethoscope,
+  ShieldCheck,
+  Truck,
   Users,
+  Wallet,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -32,27 +38,36 @@ interface NavItem {
   to: string;
   label: string;
   icon: LucideIcon;
+  group: "Utama" | "Insight" | "Operasional" | "Admin";
   permission?: string;
 }
 
 const NAV: NavItem[] = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/stok", label: "Stok & Bahan", icon: Package, permission: "org.read" },
-  { to: "/pesanan", label: "Pesanan", icon: ShoppingCart },
-  {
-    to: "/approval",
-    label: "Approval",
-    icon: ClipboardCheck,
-    permission: "approvals.read",
-  },
-  { to: "/laporan", label: "Laporan", icon: BarChart3, permission: "reports.read" },
-  { to: "/knowledge", label: "Knowledge", icon: BookOpen, permission: "knowledge.read" },
-  { to: "/dss", label: "Rekomendasi", icon: Sparkles, permission: "decision.read" },
-  { to: "/expert", label: "Expert", icon: Stethoscope, permission: "expert.read" },
-  { to: "/eksekutif", label: "Eksekutif", icon: Crown, permission: "executive.read" },
-  { to: "/pengguna", label: "Pengguna", icon: Users, permission: "users.read" },
-  { to: "/pengaturan", label: "Pengaturan", icon: Settings },
+  { to: "/", label: "Dashboard", icon: LayoutDashboard, group: "Utama" },
+  { to: "/pesanan", label: "Pesanan", icon: ShoppingCart, group: "Utama" },
+  { to: "/stok", label: "Stok & Bahan", icon: Package, group: "Utama", permission: "org.read" },
+  { to: "/laporan", label: "Laporan", icon: BarChart3, group: "Insight", permission: "reports.read" },
+  { to: "/dss", label: "Rekomendasi", icon: Sparkles, group: "Insight", permission: "decision.read" },
+  { to: "/expert", label: "Expert", icon: Stethoscope, group: "Insight", permission: "expert.read" },
+  { to: "/eksekutif", label: "Eksekutif", icon: Crown, group: "Insight", permission: "executive.read" },
+  { to: "/permintaan-stok", label: "Permintaan Stok", icon: ClipboardList, group: "Operasional", permission: "org.read" },
+  { to: "/penerimaan", label: "Goods Receipt", icon: ArrowDownToLine, group: "Operasional", permission: "org.read" },
+  { to: "/pesanan-supplier", label: "Bahan Segar", icon: Truck, group: "Operasional", permission: "org.read" },
+  { to: "/opname", label: "Stok Opname", icon: ClipboardCheck, group: "Operasional", permission: "org.read" },
+  { to: "/pengiriman", label: "Delivery Order", icon: Truck, group: "Operasional", permission: "org.read" },
+  { to: "/purchase-orders", label: "Purchase Order", icon: FileText, group: "Operasional", permission: "org.read" },
+  { to: "/pengeluaran", label: "Biaya Operasional", icon: Wallet, group: "Operasional", permission: "org.read" },
+  { to: "/approval", label: "Approval", icon: ClipboardCheck, group: "Operasional", permission: "approvals.read" },
+  { to: "/knowledge", label: "Knowledge", icon: BookOpen, group: "Operasional", permission: "knowledge.read" },
+  { to: "/master/menu", label: "Master Menu", icon: Sparkles, group: "Admin", permission: "users.read" },
+  { to: "/master/bahan", label: "Master Bahan", icon: Package, group: "Admin", permission: "users.read" },
+  { to: "/master/organisasi", label: "Master Organisasi", icon: Users, group: "Admin", permission: "users.read" },
+  { to: "/master/supplier", label: "Usulan Supplier", icon: ShieldCheck, group: "Admin", permission: "approvals.read" },
+  { to: "/pengguna", label: "Pengguna", icon: Users, group: "Admin", permission: "users.read" },
+  { to: "/pengaturan", label: "Pengaturan", icon: Settings, group: "Admin" },
 ];
+
+const NAV_GROUPS: NavItem["group"][] = ["Utama", "Insight", "Operasional", "Admin"];
 
 const ROLE_LABEL: Record<string, string> = {
   owner: "Owner",
@@ -138,30 +153,38 @@ export function AppShell() {
           </button>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-3">
-          <p className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-2">
-            Menu utama
-          </p>
-          {nav.map((item) => {
-            const Icon = item.icon;
+        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="Navigasi utama">
+          {NAV_GROUPS.map((group) => {
+            const groupItems = nav.filter((item) => item.group === group);
+            if (groupItems.length === 0) return null;
             return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === "/"}
-                onClick={() => setOpen(false)}
-                className={({ isActive }) =>
-                  cn(
-                    "flex items-center gap-3 rounded-control px-3 py-2.5 text-sm font-medium transition-colors",
-                    isActive
-                      ? "bg-brand-soft text-brand"
-                      : "text-ink-2 hover:bg-surface-2 hover:text-ink",
-                  )
-                }
-              >
-                <Icon className="h-[18px] w-[18px] shrink-0" />
-                <span>{item.label}</span>
-              </NavLink>
+              <div key={group} className="space-y-1">
+                <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-2">
+                  {group}
+                </p>
+                {groupItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      end={item.to === "/"}
+                      onClick={() => setOpen(false)}
+                      className={({ isActive }) =>
+                        cn(
+                          "flex items-center gap-3 rounded-control px-3 py-2.5 text-sm font-medium transition-colors",
+                          isActive
+                            ? "bg-brand-soft text-brand"
+                            : "text-ink-2 hover:bg-surface-2 hover:text-ink",
+                        )
+                      }
+                    >
+                      <Icon className="h-[18px] w-[18px] shrink-0" />
+                      <span>{item.label}</span>
+                    </NavLink>
+                  );
+                })}
+              </div>
             );
           })}
         </nav>

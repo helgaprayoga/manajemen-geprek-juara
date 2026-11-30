@@ -52,3 +52,28 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+@keyframes gj-dialog-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes gj-dialog-panel-in {
+  from { opacity: 0; transform: translateY(10px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.gj-dialog-backdrop {
+  animation: gj-dialog-backdrop-in 180ms ease-out both;
+}
+
+.gj-dialog-panel {
+  animation: gj-dialog-panel-in 220ms cubic-bezier(.2,.8,.2,1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gj-dialog-backdrop,
+  .gj-dialog-panel {
+    animation: none;
+  }
+}

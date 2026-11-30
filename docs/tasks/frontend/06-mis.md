@@ -21,3 +21,10 @@ Laporan dibaca dari database MIS hasil sinkronisasi TPS. Setiap halaman menampil
 - Tampilkan catatan "data per <waktu sinkron>" agar selisih dengan TPS dipahami.
 - Grafik memakai Recharts; tabel memakai TanStack Table.
 - Scope: Store Manager satu cabang, Area Manager satu area, Finance/Owner semua.
+
+## Perintah Arsitektur Modular Monolith
+
+- Implementasi berada di feature module `reporting`; halaman MIS tidak boleh query langsung ke modul/database TPS.
+- Semua data laporan, agregasi, snapshot, dan ekspor harus melalui API contract `reporting`, dengan timestamp sinkronisasi yang berasal dari sumber MIS.
+- Komponen filter periode, tabel, chart, dan ekspor boleh dibagikan melalui `features/_shared`, tetapi aturan query dan mapping response tetap milik `reporting`.
+- Permission dan scope laporan diterapkan pada route serta request; jangan mengandalkan filter UI saja.

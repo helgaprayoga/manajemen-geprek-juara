@@ -19,3 +19,10 @@ Dashboard eksekutif yang cepat dibuka, dibaca dari snapshot KPI harian.
 - Tampilkan waktu snapshot/sinkronisasi terakhir.
 - Referensi visual: [`../../mockup-dashboard.html`](../../mockup-dashboard.html); token dan komponen mengikuti [design-system.md](design-system.md).
 - Owner melihat semua; Area Manager hanya area sendiri (drill-down dibatasi).
+
+## Perintah Arsitektur Modular Monolith
+
+- Dashboard dan drill-down task ini berada di feature module `executive` dan membaca API `kpi_snapshots` milik EIS.
+- EIS tidak menghitung ulang KPI dari TPS dan tidak mengimpor repository/model modul operasional; gunakan kontrak read-only snapshot.
+- Komponen KPI, chart, filter, dan drill-down boleh memakai komponen bersama, tetapi mapping data dan scope tetap milik `executive`.
+- Pembatasan Owner/Area Manager wajib diterapkan pada route, query, dan respons API; bukan hanya menyembunyikan elemen UI.

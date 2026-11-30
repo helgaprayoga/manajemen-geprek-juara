@@ -29,3 +29,11 @@ Kerangka dua aplikasi sebelum fitur per sistem dikerjakan.
 - **Mock API:** siapkan adapter mock (MSW untuk web, interceptor Dio untuk mobile) agar fitur bisa didemokan sebelum backend selesai.
 - **Format uang:** tampilkan sebagai rupiah tanpa desimal; data dari API berupa integer rupiah.
 - **Format error API:** `{ "error": { "code", "message", "details" } }` dipetakan ke toast/form.
+
+## Perintah Arsitektur Modular Monolith
+
+- Struktur frontend wajib mengikuti batas modul backend: `web/src/features/<modul>/` dan `mobile/lib/features/<modul>/`; jangan menaruh logika domain baru di `AppShell`, `App`, atau halaman generik.
+- Modul hanya berkomunikasi melalui API client, adapter, dan tipe kontrak publik; jangan mengimpor implementasi internal modul lain.
+- Komponen visual lintas modul ditempatkan di `components/ui/` atau `features/_shared/`, sedangkan state, form, query, dan aturan domain tetap berada di modul pemiliknya.
+- Route dan komponen UI wajib mengikuti permission serta scope dari token; mock adapter harus mempertahankan kontrak API yang sama dengan backend.
+- Setiap task selesai harus mencantumkan modul yang disentuh dan memastikan tidak ada dependensi silang yang melanggar batas domain.

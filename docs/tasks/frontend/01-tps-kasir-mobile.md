@@ -25,3 +25,10 @@ Aplikasi Flutter untuk **Kasir**. Mencakup POS, cetak tiket/struk, pesanan pelan
 - Cetak memakai paket ESC/POS (mis. `esc_pos_utils_plus`) ke printer thermal Bluetooth; sediakan fallback pratinjau.
 - Stok berkurang otomatis di backend saat pembayaran tercatat — aplikasi kasir cukup menampilkan hasil.
 - Jangan tampilkan data cabang lain; scope mengikuti token kasir.
+
+## Perintah Arsitektur Modular Monolith
+
+- Modul utama task ini adalah `sales`, `inventory`, `workflow`, `workforce`, `announcement`, dan `knowledge`; implementasi web/mobile ditempatkan pada folder feature modul masing-masing.
+- POS dan pesanan hanya memanggil kontrak API `sales`; stok, approval, shift, pengumuman, dan SOP diakses melalui adapter modul terkait, bukan melalui state internal modul lain.
+- Komponen keranjang, status, polling, dan printer yang dipakai ulang masuk ke `features/_shared/`; aturan kasir tetap berada di feature `sales`.
+- Setiap aksi harus membawa permission dan branch scope dari token; mock adapter wajib mengembalikan bentuk data yang sama dengan API produksi.

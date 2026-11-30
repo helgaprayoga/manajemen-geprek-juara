@@ -1,6 +1,17 @@
 import { Route, Routes } from "react-router-dom";
 
 import { AppShell } from "@/components/AppShell";
+import { CatalogPage } from "@/features/catalog/pages/CatalogPage";
+import { DistributionPage } from "@/features/distribution/pages/DistributionPage";
+import { DecisionPage } from "@/features/decision/pages/DecisionPage";
+import { ExpertPage } from "@/features/expert/pages/ExpertPage";
+import { InventoryPage } from "@/features/inventory/pages/InventoryPage";
+import { KnowledgePage } from "@/features/knowledge/pages/KnowledgePage";
+import { OrganizationPage } from "@/features/organization/pages/OrganizationPage";
+import { ProcurementPage } from "@/features/procurement/pages/ProcurementPage";
+import { ReportsPage } from "@/features/reporting/pages/ReportsPage";
+import { OrdersPage } from "@/features/sales/pages/OrdersPage";
+import { ApprovalPage } from "@/features/workflow/pages/ApprovalPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { ForbiddenPage } from "@/pages/ForbiddenPage";
 import { LoginPage } from "@/pages/LoginPage";
@@ -21,16 +32,27 @@ export default function App() {
             path="stok"
             element={
               <PermissionRoute permission="org.read">
-                <PlaceholderPage title="Stok & Bahan" />
+                <InventoryPage />
               </PermissionRoute>
             }
           />
-          <Route path="pesanan" element={<PlaceholderPage title="Pesanan" />} />
+          <Route path="permintaan-stok" element={<PermissionRoute permission="org.read"><DistributionPage section="requests" /></PermissionRoute>} />
+          <Route path="penerimaan" element={<PermissionRoute permission="org.read"><DistributionPage section="receiving" /></PermissionRoute>} />
+          <Route path="pesanan-supplier" element={<PermissionRoute permission="org.read"><ProcurementPage section="supplier-orders" /></PermissionRoute>} />
+          <Route path="opname" element={<PermissionRoute permission="org.read"><DistributionPage section="opname" /></PermissionRoute>} />
+          <Route path="pengiriman" element={<PermissionRoute permission="org.read"><DistributionPage section="shipments" /></PermissionRoute>} />
+          <Route path="purchase-orders" element={<PermissionRoute permission="org.read"><ProcurementPage section="purchase-orders" /></PermissionRoute>} />
+          <Route path="pengeluaran" element={<PermissionRoute permission="org.read"><ProcurementPage section="expenses" /></PermissionRoute>} />
+          <Route path="pesanan" element={<OrdersPage />} />
+          <Route path="master/menu" element={<PermissionRoute permission="users.read"><CatalogPage section="master-menu" /></PermissionRoute>} />
+          <Route path="master/bahan" element={<PermissionRoute permission="users.read"><CatalogPage section="master-items" /></PermissionRoute>} />
+          <Route path="master/organisasi" element={<PermissionRoute permission="users.read"><OrganizationPage /></PermissionRoute>} />
+          <Route path="master/supplier" element={<PermissionRoute permission="approvals.read"><ProcurementPage section="suppliers" /></PermissionRoute>} />
           <Route
             path="approval"
             element={
               <PermissionRoute permission="approvals.read">
-                <PlaceholderPage title="Approval" />
+                <ApprovalPage />
               </PermissionRoute>
             }
           />
@@ -38,7 +60,7 @@ export default function App() {
             path="laporan"
             element={
               <PermissionRoute permission="reports.read">
-                <PlaceholderPage title="Laporan" />
+                <ReportsPage />
               </PermissionRoute>
             }
           />
@@ -46,7 +68,7 @@ export default function App() {
             path="knowledge"
             element={
               <PermissionRoute permission="knowledge.read">
-                <PlaceholderPage title="Knowledge" />
+                <KnowledgePage />
               </PermissionRoute>
             }
           />
@@ -54,7 +76,7 @@ export default function App() {
             path="dss"
             element={
               <PermissionRoute permission="decision.read">
-                <PlaceholderPage title="Rekomendasi DSS" />
+                <DecisionPage />
               </PermissionRoute>
             }
           />
@@ -62,7 +84,7 @@ export default function App() {
             path="expert"
             element={
               <PermissionRoute permission="expert.read">
-                <PlaceholderPage title="Expert System" />
+                <ExpertPage />
               </PermissionRoute>
             }
           />

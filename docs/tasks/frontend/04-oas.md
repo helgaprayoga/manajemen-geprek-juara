@@ -23,3 +23,10 @@ Approval, pengumuman, notifikasi, shift, absensi, cuti, dan administrasi user.
 - Tampilkan status perantara (`menunggu_approval`) dengan jelas, termasuk bila keputusan belum kembali dari database lain.
 - Notifikasi mobile (kasir) memakai komponen yang sama dengan FE-KSR-08.
 - Penugasan cakupan memakai referensi logis ke id area/cabang/gudang (bukan foreign key).
+
+## Perintah Arsitektur Modular Monolith
+
+- Modul utama task ini adalah `identity`, `workflow`, `workforce`, dan `announcement`; setiap feature web/mobile harus berada di folder modul tersebut.
+- Inbox approval menjadi kontrak publik `workflow`; modul TPS hanya mengirim permintaan dan membaca status, bukan mengubah approval secara langsung.
+- Data user, role, audit, shift, cuti, pengumuman, dan notifikasi tidak boleh disimpan ulang sebagai state domain di modul lain.
+- Guard permission, scope, loading/error state, dan mock adapter harus mengikuti kontrak backend OAS yang sama.

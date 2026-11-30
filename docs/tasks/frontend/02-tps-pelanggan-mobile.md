@@ -19,3 +19,10 @@ Aplikasi Flutter untuk **Pelanggan**: pilih cabang, pesan, lacak status, dan riw
 - Pembayaran tidak dilakukan di aplikasi pelanggan; kasir mencatat saat konfirmasi.
 - Tampilkan estimasi status dengan label jelas (`Menunggu`, `Dikonfirmasi`, `Siap`, `Selesai`, `Dibatalkan`).
 - Mode offline tidak didukung; tampilkan pesan koneksi yang jelas.
+
+## Perintah Arsitektur Modular Monolith
+
+- Modul utama task ini adalah `customer`, `organization`, `catalog`, `sales`, dan `decision`; halaman pelanggan ditempatkan pada feature module tersebut, bukan di shell kasir.
+- Pilih cabang dan menu melalui kontrak publik `organization`/`catalog`; pembuatan serta pelacakan pesanan hanya melalui kontrak `sales`.
+- Rekomendasi hanya membaca kontrak publik `decision`; jangan mengimpor model atau state internal TPS dari modul lain.
+- Keranjang, polling, dan status UI boleh memakai komponen bersama, tetapi data pelanggan harus difilter berdasarkan identitas dan branch scope dari token.

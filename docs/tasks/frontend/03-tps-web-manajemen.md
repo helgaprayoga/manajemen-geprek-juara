@@ -27,3 +27,10 @@ Halaman web (React + shadcn/ui) untuk gudang, procurement, store manager, dan ma
 - Form memakai React Hook Form + Zod; angka uang integer rupiah.
 - Tampilkan waktu sinkronisasi terakhir pada halaman yang membaca MIS (bila relevan).
 - Scope data: Staf Gudang/Store Manager hanya cabangnya; Admin Gudang Pusat hanya gudang pusat.
+
+## Perintah Arsitektur Modular Monolith
+
+- Implementasi wajib dipecah ke `web/src/features/inventory`, `distribution`, `procurement`, `workflow`, `sales`, `catalog`, dan `organization`; gunakan `features/_shared` hanya untuk komponen presentasi umum.
+- `inventory` hanya mengelola saldo/mutasi/opname; `distribution` mengelola permintaan, pengiriman, dan penerimaan; `procurement` mengelola supplier dan PO; lintas modul dilakukan melalui API/event contract.
+- Approval stok, PO, supplier, dan void hanya memakai inbox `workflow`; jangan menulis status approval langsung dari halaman TPS.
+- Semua query, mutasi, form, dan adapter ditempatkan di module owner, dengan pagination/filter query string, permission route, dan scope cabang/gudang.

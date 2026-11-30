@@ -19,3 +19,10 @@ Perpustakaan SOP, resep, FAQ, pelatihan, pencarian, dan tag.
 - Konten hanya dikelola Admin Pusat; staf hanya membaca.
 - Resep di KMS berupa teks dan foto referensi; data BOM operasional tetap di TPS (`menu_ingredients`).
 - Editor mendukung teks kaya sederhana (heading, list, gambar) dan menyimpan versi.
+
+## Perintah Arsitektur Modular Monolith
+
+- Seluruh layar dan adapter task ini berada di feature module `knowledge` (`web/src/features/knowledge` atau `mobile/lib/features/knowledge`).
+- KMS hanya mengelola artikel, FAQ, resep teks, versi, tag, dan pelatihan; data BOM operasional tetap dibaca melalui kontrak `catalog`/TPS.
+- Modul pelanggan, kasir, atau laporan hanya memakai API read contract KMS; jangan mengimpor repository, model, atau state internal KMS.
+- Aksi edit wajib mengikuti permission Admin Pusat dan versi artikel dari API.

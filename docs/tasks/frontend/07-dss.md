@@ -20,3 +20,10 @@ Sistem hanya menghitung dan merekomendasikan; manusia tetap memutuskan.
 - Kasus khusus D3: tidak ada paket yang cocok → tampilkan opsi terdekat dan saran menaikkan anggaran; cabang baru → popularitas netral.
 - Ketersediaan menu saat rekomendasi dicek ke TPS; tampilkan pesan bila menu habis.
 - Tampilkan penjelasan singkat "kenapa saran ini muncul" untuk D1/D2/D3.
+
+## Perintah Arsitektur Modular Monolith
+
+- Seluruh layar rekomendasi dan simulasi berada di feature module `decision`.
+- DSS membaca data TPS hanya melalui read contract/API yang disediakan; jangan mengimpor model atau repository `sales`, `inventory`, atau `catalog`.
+- Form input, ranking, alasan rekomendasi, dan fallback tidak ada paket yang cocok harus menjadi state/adapter milik `decision`.
+- Tombol rekomendasi pada mobile/web hanya menavigasi ke feature `decision`; hasil tidak boleh mengubah transaksi tanpa melalui kontrak modul sumber.

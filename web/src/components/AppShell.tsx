@@ -2,17 +2,21 @@ import { useQuery } from "@tanstack/react-query";
 import {
   ArrowDownToLine,
   BarChart3,
+  Activity,
   Bell,
   BookOpen,
   ChevronDown,
   ClipboardCheck,
   ClipboardList,
+  Clock3,
   Crown,
   FileText,
   HelpCircle,
+  KeyRound,
   LayoutDashboard,
   LogOut,
   Menu,
+  Megaphone,
   Package,
   Search,
   Settings,
@@ -21,16 +25,18 @@ import {
   Stethoscope,
   ShieldCheck,
   Truck,
+  UserCheck,
   Users,
   Wallet,
   X,
   type LucideIcon,
 } from "lucide-react";
-import { NavLink, Outlet } from "react-router-dom";
-import { useState } from "react";
+import { Link, NavLink, Outlet } from "react-router-dom";
+import { useEffect, useState } from "react";
 
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { NOTIFICATION_COUNT_EVENT, NOTIFICATION_UNREAD_KEY } from "@/lib/notification-contract";
 import { cn, hasPermission, initials } from "@/lib/utils";
 import { useScope } from "@/lib/use-scope";
 
@@ -58,12 +64,18 @@ const NAV: NavItem[] = [
   { to: "/purchase-orders", label: "Purchase Order", icon: FileText, group: "Operasional", permission: "org.read" },
   { to: "/pengeluaran", label: "Biaya Operasional", icon: Wallet, group: "Operasional", permission: "org.read" },
   { to: "/approval", label: "Approval", icon: ClipboardCheck, group: "Operasional", permission: "approvals.read" },
+  { to: "/pengumuman", label: "Pengumuman", icon: Megaphone, group: "Operasional", permission: "users.read" },
+  { to: "/shift", label: "Jadwal Shift", icon: Clock3, group: "Operasional", permission: "org.read" },
+  { to: "/absensi", label: "Rekap Absensi", icon: UserCheck, group: "Operasional", permission: "org.read" },
+  { to: "/cuti", label: "Cuti & Izin", icon: Clock3, group: "Operasional", permission: "org.read" },
   { to: "/knowledge", label: "Knowledge", icon: BookOpen, group: "Operasional", permission: "knowledge.read" },
   { to: "/master/menu", label: "Master Menu", icon: Sparkles, group: "Admin", permission: "users.read" },
   { to: "/master/bahan", label: "Master Bahan", icon: Package, group: "Admin", permission: "users.read" },
   { to: "/master/organisasi", label: "Master Organisasi", icon: Users, group: "Admin", permission: "users.read" },
   { to: "/master/supplier", label: "Usulan Supplier", icon: ShieldCheck, group: "Admin", permission: "approvals.read" },
   { to: "/pengguna", label: "Pengguna", icon: Users, group: "Admin", permission: "users.read" },
+  { to: "/cakupan-pengguna", label: "Cakupan Akses", icon: KeyRound, group: "Admin", permission: "users.read" },
+  { to: "/audit-log", label: "Audit Log", icon: Activity, group: "Admin", permission: "users.read" },
   { to: "/pengaturan", label: "Pengaturan", icon: Settings, group: "Admin" },
 ];
 
@@ -89,7 +101,17 @@ function roleLabel(roles: string[]) {
 export function AppShell() {
   const { user, me, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const [unreadNotifications, setUnreadNotifications] = useState(() => Number(localStorage.getItem(NOTIFICATION_UNREAD_KEY) ?? "3"));
   const { branchId, setBranchId } = useScope();
+
+  useEffect(() => {
+    const updateCount = (event: Event) => {
+      const count = (event as CustomEvent<number>).detail;
+      setUnreadNotifications(count);
+    };
+    window.addEventListener(NOTIFICATION_COUNT_EVENT, updateCount);
+    return () => window.removeEventListener(NOTIFICATION_COUNT_EVENT, updateCount);
+  }, []);
 
   const permissions = user?.permissions ?? [];
   const canReadOrg = hasPermission(permissions, "org.read");
@@ -263,14 +285,14 @@ export function AppShell() {
             >
               <HelpCircle className="h-[18px] w-[18px]" />
             </button>
-            <button
-              type="button"
+            <Link
+              to="/notifikasi"
               aria-label="Notifikasi"
               className="relative grid h-9 w-9 place-items-center rounded-control text-muted hover:bg-surface-2 hover:text-ink"
             >
               <Bell className="h-[18px] w-[18px]" />
-              <span className="absolute right-2 top-2 h-2 w-2 rounded-full border-2 border-surface bg-brand" />
-            </button>
+              {unreadNotifications > 0 && <span className="absolute -right-1 -top-1 z-10 grid h-4 w-5 place-items-center rounded-full border-2 border-surface bg-brand text-[9px] font-bold leading-3 text-white">{unreadNotifications > 9 ? "9+" : unreadNotifications}</span>}
+            </Link>
             <span className="ml-1 grid h-9 w-9 place-items-center rounded-full bg-brand text-xs font-bold text-white">
               {initials(user?.full_name ?? "")}
             </span>

@@ -316,17 +316,17 @@ export function OperationsPage({ section }: { section: OperationsSection }) {
           </div>
         </CardHeader>
         <Table>
-          <TableHeader><TableRow><TableHead>ID</TableHead><TableHead>Item / transaksi</TableHead><TableHead>Detail</TableHead><TableHead>Nilai</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Aksi</TableHead></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead className="w-[100px]">ID</TableHead><TableHead>Item / transaksi</TableHead><TableHead>Detail</TableHead><TableHead className="w-[140px]">Nilai</TableHead><TableHead className="w-[130px]">Status</TableHead><TableHead className="w-[180px] text-right">Aksi</TableHead></TableRow></TableHeader>
           <TableBody>
             {filteredRows.map((row) => (
               <TableRow key={row.id}>
-                <TableCell className="font-mono text-xs text-muted">{row.id}</TableCell>
+                <TableCell className="w-[100px] font-mono text-xs text-muted">{row.id}</TableCell>
                 <TableCell className="font-semibold text-ink">{row.name}</TableCell>
                 <TableCell className="max-w-[260px] text-xs text-muted">{row.detail}</TableCell>
-                <TableCell className="tabular text-ink">{row.value}</TableCell>
-                <TableCell><Badge variant={statusVariant(row.status)}>{row.status}</Badge></TableCell>
-                <TableCell className="text-right">
-                  {section === "approvals" && row.status === "Menunggu" ? <div className="flex justify-end gap-1"><Button size="sm" variant="ghost" onClick={() => updateRow(row.id, "Disetujui")}><Check className="h-4 w-4" /> Setujui</Button><Button size="sm" variant="ghost" onClick={() => updateRow(row.id, "Ditolak")}><X className="h-4 w-4" /> Tolak</Button></div> : <Button size="sm" variant="ghost" onClick={() => setNotice(`Detail ${row.id} dibuka.`)}>Detail</Button>}
+                <TableCell className="w-[140px] tabular text-ink">{row.value}</TableCell>
+                <TableCell className="w-[130px]"><Badge variant={statusVariant(row.status)}>{row.status}</Badge></TableCell>
+                <TableCell className="w-[180px] text-right">
+                  {section === "approvals" && row.status === "Menunggu" ? <div className="flex justify-end gap-1"><Button className="min-w-[74px] justify-center" size="sm" variant="ghost" onClick={() => updateRow(row.id, "Disetujui")}><Check className="h-4 w-4" /> Setujui</Button><Button className="min-w-[64px] justify-center" size="sm" variant="ghost" onClick={() => updateRow(row.id, "Ditolak")}><X className="h-4 w-4" /> Tolak</Button></div> : <Button className="min-w-[64px] justify-center" size="sm" variant="ghost" onClick={() => setNotice(`Detail ${row.id} dibuka.`)}>Detail</Button>}
                 </TableCell>
               </TableRow>
             ))}

@@ -18,20 +18,26 @@ export function Dialog({
   useEffect(() => {
     if (!open) return;
     const previousOverflow = document.body.style.overflow;
+    const previousPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = "hidden";
+    if (scrollbarWidth > 0 && !CSS.supports("scrollbar-gutter: stable")) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onOpenChange(false);
     };
     document.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
+      document.body.style.paddingRight = previousPaddingRight;
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [onOpenChange, open]);
 
   if (!open) return null;
   return createPortal(
-    <div className="gj-dialog fixed inset-0 z-[100] grid h-[100dvh] w-screen place-items-center p-4" role="presentation">
+    <div className="gj-dialog fixed inset-0 z-[100] grid h-[100dvh] place-items-center overflow-y-auto p-4" role="presentation">
       <button
         type="button"
         aria-label="Tutup dialog"

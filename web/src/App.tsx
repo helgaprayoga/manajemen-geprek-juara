@@ -12,6 +12,10 @@ import { ProcurementPage } from "@/features/procurement/pages/ProcurementPage";
 import { ReportsPage } from "@/features/reporting/pages/ReportsPage";
 import { OrdersPage } from "@/features/sales/pages/OrdersPage";
 import { ApprovalPage } from "@/features/workflow/pages/ApprovalPage";
+import { AnnouncementsPage } from "@/features/announcement/pages/AnnouncementsPage";
+import { NotificationsPage } from "@/features/announcement/pages/NotificationsPage";
+import { IdentityAdminPage } from "@/features/identity/pages/IdentityAdminPage";
+import { WorkforcePage } from "@/features/workforce/pages/WorkforcePage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { ForbiddenPage } from "@/pages/ForbiddenPage";
 import { LoginPage } from "@/pages/LoginPage";
@@ -56,6 +60,11 @@ export default function App() {
               </PermissionRoute>
             }
           />
+          <Route path="pengumuman" element={<PermissionRoute permission="users.read"><AnnouncementsPage /></PermissionRoute>} />
+          <Route path="notifikasi" element={<NotificationsPage />} />
+          <Route path="shift" element={<PermissionRoute permission="org.read"><WorkforcePage section="shift" /></PermissionRoute>} />
+          <Route path="absensi" element={<PermissionRoute permission="org.read"><WorkforcePage section="attendance" /></PermissionRoute>} />
+          <Route path="cuti" element={<PermissionRoute permission="org.read"><WorkforcePage section="leave" /></PermissionRoute>} />
           <Route
             path="laporan"
             element={
@@ -100,10 +109,12 @@ export default function App() {
             path="pengguna"
             element={
               <PermissionRoute permission="users.read">
-                <PlaceholderPage title="Pengguna & Hak Akses" />
+                <IdentityAdminPage section="users" />
               </PermissionRoute>
             }
           />
+          <Route path="cakupan-pengguna" element={<PermissionRoute permission="users.read"><IdentityAdminPage section="scope" /></PermissionRoute>} />
+          <Route path="audit-log" element={<PermissionRoute permission="users.read"><IdentityAdminPage section="audit" /></PermissionRoute>} />
           <Route path="pengaturan" element={<PlaceholderPage title="Pengaturan" />} />
         </Route>
       </Route>

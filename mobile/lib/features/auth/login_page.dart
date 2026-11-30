@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../core/theme.dart';
@@ -8,18 +9,29 @@ import '../../data/mock_data.dart';
 import '../../widgets/brand_mark.dart';
 
 class _DemoAccount {
-  const _DemoAccount(this.label, this.email, this.description);
+  const _DemoAccount(
+    this.label,
+    this.email,
+    this.description, {
+    this.customer = false,
+  });
 
   final String label;
   final String email;
   final String description;
+  final bool customer;
 }
 
 const _demoAccounts = [
   _DemoAccount('Owner', 'owner@geprekjuara.test', 'Akses penuh'),
   _DemoAccount('Area Manager', 'area.manager@geprekjuara.test', 'Area Jakarta'),
   _DemoAccount('Kasir', 'kasir@geprekjuara.test', 'Cabang Kemang'),
-  _DemoAccount('Pelanggan', 'pelanggan@geprekjuara.test', 'Pesan makanan'),
+  _DemoAccount(
+    'Pelanggan',
+    'pelanggan@geprekjuara.test',
+    'Pesan makanan',
+    customer: true,
+  ),
 ];
 
 class LoginPage extends ConsumerStatefulWidget {
@@ -71,6 +83,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   void _fillDemo(_DemoAccount demo) {
     setState(() {
+      _customerLogin = demo.customer;
       _emailController.text = demo.email;
       _passwordController.text = MockData.password;
     });
@@ -266,6 +279,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       ),
                     ),
                   ),
+                  if (_customerLogin) ...[
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: () => context.go('/register'),
+                      child: const Text('Belum punya akun? Daftar'),
+                    ),
+                  ],
                   const SizedBox(height: 20),
                   Row(
                     children: [

@@ -15,21 +15,33 @@ class MockSession {
   final AuthUser user;
 }
 
+class _MockAccount {
+  const _MockAccount({
+    required this.fullName,
+    required this.password,
+    required this.roles,
+    required this.permissions,
+  });
+
+  final String fullName;
+  final String password;
+  final List<String> roles;
+  final List<String> permissions;
+}
+
 class MockData {
   static const password = 'Geprek123!';
 
-  static const Map<
-    String,
-    ({String fullName, List<String> roles, List<String> permissions})
-  >
-  _accounts = {
-    'owner@geprekjuara.test': (
+  static final Map<String, _MockAccount> _accounts = {
+    'owner@geprekjuara.test': const _MockAccount(
       fullName: 'Owner Demo',
+      password: password,
       roles: ['owner'],
       permissions: ['*'],
     ),
-    'area.manager@geprekjuara.test': (
+    'area.manager@geprekjuara.test': const _MockAccount(
       fullName: 'Area Manager Demo',
+      password: password,
       roles: ['area_manager'],
       permissions: [
         'org.read',
@@ -41,13 +53,15 @@ class MockData {
         'executive.read',
       ],
     ),
-    'kasir@geprekjuara.test': (
+    'kasir@geprekjuara.test': const _MockAccount(
       fullName: 'Kasir Demo',
+      password: password,
       roles: ['kasir'],
       permissions: ['org.read'],
     ),
-    'pelanggan@geprekjuara.test': (
+    'pelanggan@geprekjuara.test': const _MockAccount(
       fullName: 'Pelanggan Demo',
+      password: password,
       roles: ['customer'],
       permissions: [],
     ),
@@ -56,17 +70,45 @@ class MockData {
   static MockSession login(String email, String password) {
     final normalized = email.toLowerCase().trim();
     final account = _accounts[normalized];
-    if (account == null || password != MockData.password) {
+    if (account == null || password != account.password) {
       throw const ApiException(
         'Email atau password salah',
         code: 'invalid_credentials',
         statusCode: 401,
       );
     }
+    return _sessionFor(normalized, account);
+  }
+
+  static MockSession register({
+    required String email,
+    required String password,
+    required String fullName,
+    String? phone,
+  }) {
+    final normalized = email.toLowerCase().trim();
+    if (_accounts.containsKey(normalized)) {
+      throw const ApiException(
+        'Email sudah terdaftar',
+        code: 'email_exists',
+        statusCode: 409,
+      );
+    }
+    final account = _MockAccount(
+      fullName: fullName.trim(),
+      password: password,
+      roles: const ['customer'],
+      permissions: const [],
+    );
+    _accounts[normalized] = account;
+    return _sessionFor(normalized, account);
+  }
+
+  static MockSession _sessionFor(String email, _MockAccount account) {
     return MockSession(
       accessToken: 'mock-access',
       refreshToken: 'mock-refresh',
-      user: _userFrom(normalized, account),
+      user: _userFrom(email, account),
     );
   }
 
@@ -78,10 +120,7 @@ class MockData {
     return _userFrom(normalized, account);
   }
 
-  static AuthUser _userFrom(
-    String email,
-    ({String fullName, List<String> roles, List<String> permissions}) account,
-  ) {
+  static AuthUser _userFrom(String email, _MockAccount account) {
     return AuthUser(
       id: _accounts.keys.toList().indexOf(email) + 1,
       email: email,

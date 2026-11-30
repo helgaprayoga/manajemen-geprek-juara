@@ -57,6 +57,34 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
+  Future<String?> register({
+    required String email,
+    required String password,
+    required String fullName,
+    String? phone,
+  }) async {
+    state = AuthState(loading: true, user: state.user);
+    try {
+      final user = await _repo.register(
+        email: email,
+        password: password,
+        fullName: fullName,
+        phone: phone,
+      );
+      state = AuthState(loading: false, user: user);
+      return null;
+    } on ApiException catch (error) {
+      state = AuthState(loading: false, error: error.message);
+      return error.message;
+    } catch (_) {
+      state = const AuthState(
+        loading: false,
+        error: 'Gagal mendaftar. Coba lagi.',
+      );
+      return state.error;
+    }
+  }
+
   Future<void> logout() async {
     await _repo.logout();
     state = const AuthState(loading: false);

@@ -43,6 +43,8 @@ class SaleOrder {
     required this.channel,
     required this.createdAt,
     this.customerName,
+    this.customerEmail,
+    this.clientOrderId,
     this.cancelReason,
   });
 
@@ -55,6 +57,8 @@ class SaleOrder {
   final OrderChannel channel;
   final DateTime createdAt;
   final String? customerName;
+  final String? customerEmail;
+  final String? clientOrderId;
   final String? cancelReason;
 
   int get total => lines.fold(0, (sum, line) => sum + line.total);
@@ -72,6 +76,8 @@ class SaleOrder {
     channel: channel,
     createdAt: createdAt,
     customerName: customerName,
+    customerEmail: customerEmail,
+    clientOrderId: clientOrderId,
     cancelReason: cancelReason ?? this.cancelReason,
   );
 }
@@ -133,6 +139,15 @@ class OrderStoreState {
       .where((order) => order.status != OrderStatus.cancelled)
       .toList(growable: false);
 
+  List<SaleOrder> ordersFor(String email) {
+    final normalized = email.toLowerCase().trim();
+    return orders
+        .where(
+          (order) => order.customerEmail?.toLowerCase().trim() == normalized,
+        )
+        .toList(growable: false);
+  }
+
   int get todayRevenue => paidToday.fold(0, (sum, order) => sum + order.total);
 
   VoidRequest? voidFor(String orderId) {
@@ -159,6 +174,7 @@ final orderStoreProvider = NotifierProvider<OrderStore, OrderStoreState>(
 
 class OrderStore extends Notifier<OrderStoreState> {
   int _sequence = 0;
+  int _customerSequence = 3;
 
   @override
   OrderStoreState build() {
@@ -237,6 +253,39 @@ class OrderStore extends Notifier<OrderStoreState> {
     return 'KMG-${(1000 + _sequence).toString()}';
   }
 
+  String _nextCustomerCode() {
+    _customerSequence += 1;
+    return 'PES-${_customerSequence.toString().padLeft(4, '0')}';
+  }
+
+  SaleOrder createCustomerOrder({
+    required List<OrderLine> lines,
+    required OrderType orderType,
+    required String customerName,
+    required String customerEmail,
+    required String clientOrderId,
+  }) {
+    for (final order in state.orders) {
+      if (order.clientOrderId == clientOrderId) return order;
+    }
+
+    final order = SaleOrder(
+      id: 'order-${DateTime.now().microsecondsSinceEpoch}',
+      code: _nextCustomerCode(),
+      lines: lines,
+      orderType: orderType,
+      paymentMethod: PaymentMethod.cash,
+      status: OrderStatus.pending,
+      channel: OrderChannel.customer,
+      customerName: customerName,
+      customerEmail: customerEmail,
+      clientOrderId: clientOrderId,
+      createdAt: DateTime.now(),
+    );
+    state = state.copyWith(orders: [order, ...state.orders]);
+    return order;
+  }
+
   SaleOrder createCashierOrder({
     required List<OrderLine> lines,
     required OrderType orderType,
@@ -287,10 +336,9 @@ class OrderStore extends Notifier<OrderStoreState> {
 
   void addIncomingCustomerOrder() {
     final now = DateTime.now();
-    _sequence += 1;
     final order = SaleOrder(
       id: 'order-${now.microsecondsSinceEpoch}',
-      code: 'PES-${(100 + _sequence).toString()}',
+      code: _nextCustomerCode(),
       lines: const [
         OrderLine(name: 'Ayam Geprek Original', quantity: 1, price: 18000),
         OrderLine(name: 'Tahu Tempe', quantity: 1, price: 8000),

@@ -43,4 +43,32 @@ void main() {
       );
     });
   });
+
+  group('MockData.register', () {
+    test('registrasi pelanggan baru membuat sesi customer', () {
+      final session = MockData.register(
+        email: 'baru@pelanggan.test',
+        password: 'rahasia123',
+        fullName: 'Pelanggan Baru',
+      );
+
+      expect(session.user.isCustomer, isTrue);
+      expect(session.user.fullName, 'Pelanggan Baru');
+      expect(
+        MockData.login('baru@pelanggan.test', 'rahasia123').user.email,
+        'baru@pelanggan.test',
+      );
+    });
+
+    test('email yang sudah terdaftar ditolak', () {
+      expect(
+        () => MockData.register(
+          email: 'pelanggan@geprekjuara.test',
+          password: 'rahasia123',
+          fullName: 'Duplikat',
+        ),
+        throwsA(isA<ApiException>()),
+      );
+    });
+  });
 }

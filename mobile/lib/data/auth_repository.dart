@@ -40,6 +40,40 @@ class AuthRepository {
       customer ? '/auth/customer/login' : '/auth/staff/login',
       {'email': email, 'password': password},
     );
+    return _persistSession(data);
+  }
+
+  Future<AuthUser> register({
+    required String email,
+    required String password,
+    required String fullName,
+    String? phone,
+  }) async {
+    if (AppConfig.useMock) {
+      final session = MockData.register(
+        email: email,
+        password: password,
+        fullName: fullName,
+        phone: phone,
+      );
+      await _storage.saveTokens(
+        access: session.accessToken,
+        refresh: session.refreshToken,
+      );
+      await _storage.saveMockEmail(email.toLowerCase());
+      return session.user;
+    }
+
+    final data = await _api.post('/auth/customer/register', {
+      'email': email,
+      'password': password,
+      'full_name': fullName,
+      if (phone != null && phone.isNotEmpty) 'phone': phone,
+    });
+    return _persistSession(data);
+  }
+
+  Future<AuthUser> _persistSession(Map<String, dynamic> data) async {
     final access = data['access_token'] as String?;
     final refresh = data['refresh_token'] as String?;
     if (access == null || refresh == null) {
@@ -88,6 +122,14 @@ class AuthRepository {
       return MockData.branches(email: await _storage.readMockEmail());
     }
     final data = await _api.getList('/branches');
+    return data
+        .map((item) => Branch.fromJson(Map<String, dynamic>.from(item as Map)))
+        .toList(growable: false);
+  }
+
+  Future<List<Branch>> publicBranches() async {
+    if (AppConfig.useMock) return MockData.branches();
+    final data = await _api.getList('/public/branches');
     return data
         .map((item) => Branch.fromJson(Map<String, dynamic>.from(item as Map)))
         .toList(growable: false);

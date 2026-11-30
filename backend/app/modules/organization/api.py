@@ -17,6 +17,8 @@ blp = Blueprint(
     description="Data wilayah: area, cabang, dan gudang.",
 )
 
+# Customer apps use the public branch route below; staff data remains scoped.
+
 
 @blp.route("/areas")
 class Areas(MethodView):
@@ -32,6 +34,13 @@ class Branches(MethodView):
     @blp.response(200, BranchSchema(many=True))
     def get(self):
         return services.scoped_branches(get_jwt())
+
+
+@blp.route("/public/branches")
+class PublicBranches(MethodView):
+    @blp.response(200, BranchSchema(many=True))
+    def get(self):
+        return services.public_branches()
 
 
 @blp.route("/warehouses")

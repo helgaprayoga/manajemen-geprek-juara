@@ -39,6 +39,14 @@ def scoped_branches(claims: dict) -> list[Branch]:
     return []
 
 
+def public_branches() -> list[Branch]:
+    return (
+        Branch.query.filter_by(is_active=True)
+        .order_by(Branch.id.asc())
+        .all()
+    )
+
+
 def scoped_warehouses(claims: dict) -> list[Warehouse]:
     if claims.get("scope_all"):
         return Warehouse.query.order_by(Warehouse.id.asc()).all()

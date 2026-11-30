@@ -52,6 +52,13 @@ def test_customer_login_and_me(client):
     assert me.json["actor_type"] == "customer"
 
 
+def test_public_branches_are_available_without_staff_scope(client):
+    response = client.get("/api/v1/public/branches")
+
+    assert response.status_code == 200
+    assert [branch["code"] for branch in response.json] == ["KMG", "TBT", "DGO"]
+
+
 def test_wrong_password_is_rejected(client):
     response = client.post(
         "/api/v1/auth/staff/login",

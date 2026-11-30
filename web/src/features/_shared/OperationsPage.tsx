@@ -276,13 +276,13 @@ export function OperationsPage({ section }: { section: OperationsSection }) {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {metrics.map(([label, value, hint, MetricIcon]) => (
-          <Card key={label} className="p-5">
+          <Card key={label} className="p-4 sm:p-5">
             <div className="flex items-start justify-between gap-3">
               <p className="text-sm font-medium text-muted">{label}</p>
               <span className="grid h-9 w-9 place-items-center rounded-control bg-surface-2 text-ink-2"><MetricIcon className="h-[18px] w-[18px]" /></span>
             </div>
-            <p className="mt-3 font-display text-2xl font-bold tabular text-ink">{value}</p>
-            <p className="mt-1 text-xs text-muted">{hint}</p>
+            <p className="mt-3 whitespace-nowrap font-display text-xl font-bold tabular text-ink sm:text-2xl">{value}</p>
+            <p className="mt-1 text-xs leading-5 text-muted">{hint}</p>
           </Card>
         ))}
       </div>

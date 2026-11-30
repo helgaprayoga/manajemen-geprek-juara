@@ -78,3 +78,16 @@
     animation: none;
   }
 }
+
+/* Keep KPI cards readable before the desktop multi-column breakpoints. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .sm\:grid-cols-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1279px) {
+  .sm\:grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

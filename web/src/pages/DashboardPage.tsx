@@ -173,7 +173,7 @@ export function DashboardPage() {
           return (
             <div
               key={kpi.label}
-              className="rounded-card border border-border bg-surface p-5 shadow-card"
+              className="rounded-card border border-border bg-surface p-4 shadow-card sm:p-5"
             >
               <div className="flex items-start justify-between gap-3">
                 <p className="text-sm font-medium text-muted">{kpi.label}</p>
@@ -181,7 +181,7 @@ export function DashboardPage() {
                   <Icon className="h-[18px] w-[18px]" />
                 </span>
               </div>
-              <p className="mt-3 font-display text-2xl font-bold tabular text-ink">{kpi.value}</p>
+              <p className="mt-3 font-display text-xl font-bold tabular text-ink sm:text-2xl">{kpi.value}</p>
               <div className="mt-2 flex items-center gap-2 text-xs">
                 <span
                   className={cn(

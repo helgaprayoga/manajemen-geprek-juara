@@ -4,7 +4,7 @@ Flutter app with Riverpod, Dio, go_router, and secure token storage.
 
 ## Menjalankan di HP melalui Wireless debugging
 
-Start MySQL di XAMPP, jalankan backend dari folder `backend` dengan `python wsgi.py`, dan hubungkan HP serta komputer ke Wi-Fi yang sama. Gunakan IPv4 Wi-Fi komputer sebagai alamat API:
+Start MySQL di Laragon atau XAMPP, jalankan backend dari folder `backend` dengan `python wsgi.py`, dan hubungkan HP serta komputer ke Wi-Fi yang sama. Gunakan IPv4 Wi-Fi komputer sebagai alamat API:
 
 ```powershell
 flutter pub get

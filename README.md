@@ -9,9 +9,9 @@ Monorepo untuk sistem informasi jaringan ayam geprek: backend Flask, web React, 
 - **Mobile:** Flutter + Riverpod + Dio + go_router + secure token storage.
 - **Database:** `geprek_tps`, `geprek_oas`, `geprek_kms`, `geprek_mis`, `geprek_dss`, `geprek_es`, `geprek_eis`.
 
-## Menjalankan backend dengan XAMPP
+## Menjalankan backend dengan MySQL lokal (Laragon/XAMPP)
 
-1. Start **MySQL** di XAMPP Control Panel. Apache tidak diperlukan.
+1. Start **MySQL** di Laragon (tombol *Start All*) atau XAMPP Control Panel. Apache tidak diperlukan.
 2. Pertama kali saja, siapkan virtual environment dan dependency:
 
    ```powershell
@@ -29,7 +29,16 @@ cd backend
 python wsgi.py
 ```
 
-Secara default backend memakai XAMPP di `127.0.0.1:3306`, user `root`, dan password kosong. Jika root XAMPP memakai password, set `$env:MYSQL_PASSWORD = "password-anda"` sebelum menjalankan backend. User root dipakai untuk development lokal.
+Secara default backend memakai MySQL lokal di `127.0.0.1:3306`, user `root`, dan password kosong — nilai default ini cocok untuk Laragon maupun XAMPP. Jika instance MySQL Anda memakai port, user, atau password lain, set environment berikut sebelum menjalankan backend:
+
+```powershell
+$env:MYSQL_HOST = "127.0.0.1"
+$env:MYSQL_PORT = "3306"
+$env:MYSQL_USER = "root"
+$env:MYSQL_PASSWORD = "password-anda"
+```
+
+User root dipakai untuk development lokal.
 
 Saat start, `wsgi.py` menggunakan SQLAlchemy `create_all()` untuk membuat tujuh database dan tabel yang belum ada, mengisi seed demo, lalu menjalankan Flask pada `0.0.0.0:5000`. Seed aman dijalankan ulang. Tidak ada langkah migrasi terpisah.
 

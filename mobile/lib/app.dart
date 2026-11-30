@@ -6,12 +6,14 @@ import 'core/theme.dart';
 import 'data/auth_controller.dart';
 import 'features/auth/login_page.dart';
 import 'features/customer/customer_home_page.dart';
-import 'features/dashboard/dashboard_page.dart';
+import 'features/knowledge/knowledge_page.dart';
+import 'features/orders/orders_page.dart';
+import 'features/orders/transactions_page.dart';
 import 'features/placeholder/forbidden_page.dart';
-import 'features/placeholder/placeholder_page.dart';
 import 'features/pos/pos_page.dart';
 import 'features/shell/app_shell.dart';
 import 'features/splash/splash_page.dart';
+import 'features/workforce/workforce_page.dart';
 
 class GeprekApp extends ConsumerStatefulWidget {
   const GeprekApp({super.key});
@@ -39,13 +41,13 @@ class _GeprekAppState extends ConsumerState<GeprekApp> {
           return location == '/login' ? null : '/login';
         }
         if (location == '/login' || location == '/splash') {
-          return auth.user!.isCustomer ? '/pelanggan' : '/';
+          return auth.user!.isCustomer ? '/pelanggan' : '/kasir';
         }
         if (auth.user!.isCustomer && location != '/pelanggan') {
           return '/pelanggan';
         }
         if (!auth.user!.isCustomer && location == '/pelanggan') {
-          return '/';
+          return '/kasir';
         }
         return null;
       },
@@ -59,83 +61,33 @@ class _GeprekAppState extends ConsumerState<GeprekApp> {
           path: '/pelanggan',
           builder: (context, state) => const CustomerHomePage(),
         ),
+        GoRoute(
+          path: '/403',
+          builder: (context, state) => const ForbiddenPage(),
+        ),
         ShellRoute(
           builder: (context, state, child) =>
               AppShell(location: state.matchedLocation, child: child),
           routes: [
             GoRoute(
-              path: '/',
-              builder: (context, state) => const DashboardPage(),
-            ),
-            GoRoute(
               path: '/kasir',
               builder: (context, state) => const PosPage(),
             ),
             GoRoute(
-              path: '/stok',
-              builder: (context, state) => const _PermissionPlaceholder(
-                permission: 'org.read',
-                title: 'Stok & Bahan',
-              ),
-            ),
-            GoRoute(
               path: '/pesanan',
-              builder: (context, state) =>
-                  const PlaceholderPage(title: 'Pesanan'),
+              builder: (context, state) => const OrdersPage(),
             ),
             GoRoute(
-              path: '/approval',
-              builder: (context, state) => const _PermissionPlaceholder(
-                permission: 'approvals.read',
-                title: 'Approval',
-              ),
+              path: '/transaksi',
+              builder: (context, state) => const TransactionsPage(),
             ),
             GoRoute(
-              path: '/laporan',
-              builder: (context, state) => const _PermissionPlaceholder(
-                permission: 'reports.read',
-                title: 'Laporan',
-              ),
+              path: '/shift',
+              builder: (context, state) => const WorkforcePage(),
             ),
             GoRoute(
-              path: '/knowledge',
-              builder: (context, state) => const _PermissionPlaceholder(
-                permission: 'knowledge.read',
-                title: 'Knowledge',
-              ),
-            ),
-            GoRoute(
-              path: '/dss',
-              builder: (context, state) => const _PermissionPlaceholder(
-                permission: 'decision.read',
-                title: 'Rekomendasi DSS',
-              ),
-            ),
-            GoRoute(
-              path: '/expert',
-              builder: (context, state) => const _PermissionPlaceholder(
-                permission: 'expert.read',
-                title: 'Expert System',
-              ),
-            ),
-            GoRoute(
-              path: '/eksekutif',
-              builder: (context, state) => const _PermissionPlaceholder(
-                permission: 'executive.read',
-                title: 'Executive Information System',
-              ),
-            ),
-            GoRoute(
-              path: '/pengguna',
-              builder: (context, state) => const _PermissionPlaceholder(
-                permission: 'users.read',
-                title: 'Pengguna & Hak Akses',
-              ),
-            ),
-            GoRoute(
-              path: '/pengaturan',
-              builder: (context, state) =>
-                  const PlaceholderPage(title: 'Pengaturan'),
+              path: '/sop',
+              builder: (context, state) => const KnowledgePage(),
             ),
           ],
         ),
@@ -150,24 +102,10 @@ class _GeprekAppState extends ConsumerState<GeprekApp> {
     });
 
     return MaterialApp.router(
-      title: 'Geprek Juara',
+      title: 'Geprek Juara Kasir',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       routerConfig: _router,
     );
-  }
-}
-
-class _PermissionPlaceholder extends ConsumerWidget {
-  const _PermissionPlaceholder({required this.permission, required this.title});
-
-  final String permission;
-  final String title;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authControllerProvider).user;
-    if (user == null || !user.has(permission)) return const ForbiddenPage();
-    return PlaceholderPage(title: title);
   }
 }

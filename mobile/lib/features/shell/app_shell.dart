@@ -9,72 +9,19 @@ import '../../models/auth_user.dart';
 import '../../widgets/brand_mark.dart';
 
 class _NavItem {
-  const _NavItem(this.path, this.label, this.icon, {this.permission});
+  const _NavItem(this.path, this.label, this.icon);
 
   final String path;
   final String label;
   final IconData icon;
-  final String? permission;
 }
 
 const _allNavItems = [
-  _NavItem('/', 'Dashboard', Icons.dashboard_outlined),
-  _NavItem(
-    '/kasir',
-    'POS Kasir',
-    Icons.point_of_sale_outlined,
-    permission: 'org.read',
-  ),
-  _NavItem(
-    '/stok',
-    'Stok & Bahan',
-    Icons.inventory_2_outlined,
-    permission: 'org.read',
-  ),
-  _NavItem('/pesanan', 'Pesanan', Icons.receipt_long_outlined),
-  _NavItem(
-    '/approval',
-    'Approval',
-    Icons.fact_check_outlined,
-    permission: 'approvals.read',
-  ),
-  _NavItem(
-    '/laporan',
-    'Laporan',
-    Icons.bar_chart_outlined,
-    permission: 'reports.read',
-  ),
-  _NavItem(
-    '/knowledge',
-    'Knowledge',
-    Icons.menu_book_outlined,
-    permission: 'knowledge.read',
-  ),
-  _NavItem(
-    '/dss',
-    'Rekomendasi',
-    Icons.auto_awesome_outlined,
-    permission: 'decision.read',
-  ),
-  _NavItem(
-    '/expert',
-    'Expert',
-    Icons.medical_services_outlined,
-    permission: 'expert.read',
-  ),
-  _NavItem(
-    '/eksekutif',
-    'Eksekutif',
-    Icons.workspace_premium_outlined,
-    permission: 'executive.read',
-  ),
-  _NavItem(
-    '/pengguna',
-    'Pengguna',
-    Icons.group_outlined,
-    permission: 'users.read',
-  ),
-  _NavItem('/pengaturan', 'Pengaturan', Icons.settings_outlined),
+  _NavItem('/kasir', 'POS Kasir', Icons.point_of_sale_outlined),
+  _NavItem('/pesanan', 'Pesanan Masuk', Icons.receipt_long_outlined),
+  _NavItem('/transaksi', 'Transaksi', Icons.history),
+  _NavItem('/shift', 'Shift & Absensi', Icons.event_note_outlined),
+  _NavItem('/sop', 'SOP & FAQ', Icons.menu_book_outlined),
 ];
 
 class AppShell extends ConsumerWidget {
@@ -88,9 +35,7 @@ class AppShell extends ConsumerWidget {
     final user = ref.watch(authControllerProvider).user;
     if (user == null) return const SizedBox.shrink();
 
-    final items = _allNavItems
-        .where((item) => item.permission == null || user.has(item.permission!))
-        .toList(growable: false);
+    final items = _allNavItems;
     final width = MediaQuery.sizeOf(context).width;
     final wide = width >= 900;
     final extended = width >= 1200;
@@ -126,7 +71,7 @@ class AppShell extends ConsumerWidget {
                   ),
                 ),
                 const Text(
-                  'MANAJEMEN',
+                  'KASIR',
                   style: TextStyle(
                     fontSize: 9,
                     letterSpacing: 1.6,
@@ -140,13 +85,13 @@ class AppShell extends ConsumerWidget {
         ),
         actions: [
           IconButton(
-            tooltip: 'Bantuan',
-            onPressed: () {},
+            tooltip: 'SOP & FAQ',
+            onPressed: () => context.go('/sop'),
             icon: const Icon(Icons.help_outline),
           ),
           IconButton(
-            tooltip: 'Notifikasi',
-            onPressed: () {},
+            tooltip: 'Pengumuman',
+            onPressed: () => context.go('/shift'),
             icon: const Icon(Icons.notifications_none),
           ),
           PopupMenuButton<String>(
@@ -319,7 +264,7 @@ class _DrawerContent extends StatelessWidget {
                     ),
                   ),
                   const Text(
-                    'MANAJEMEN',
+                    'KASIR',
                     style: TextStyle(
                       fontSize: 9,
                       letterSpacing: 1.6,

@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum OrderType { dineIn, takeAway }
+import '../orders/order_store.dart';
 
-enum PaymentMethod { cash, qris }
+export '../orders/order_store.dart' show OrderType, PaymentMethod;
 
 class MenuItem {
   const MenuItem({
@@ -53,6 +53,22 @@ class PosState {
 
   int get subtotal => cart.fold(0, (total, line) => total + line.total);
   int get totalItems => cart.fold(0, (total, line) => total + line.quantity);
+  bool get isEmpty => cart.isEmpty;
+
+  int get change => paymentMethod == PaymentMethod.qris || cashAmount < subtotal
+      ? 0
+      : cashAmount - subtotal;
+
+  bool get canPay =>
+      cart.isNotEmpty &&
+      (paymentMethod == PaymentMethod.qris || cashAmount >= subtotal);
+
+  int quantityOf(String itemId) {
+    for (final line in cart) {
+      if (line.item.id == itemId) return line.quantity;
+    }
+    return 0;
+  }
 
   PosState copyWith({
     String? query,
@@ -69,6 +85,9 @@ class PosState {
     cashAmount: cashAmount ?? this.cashAmount,
     cart: cart ?? this.cart,
   );
+
+  PosState cleared() =>
+      PosState(query: query, category: category, orderType: orderType);
 }
 
 const demoMenu = [
@@ -124,6 +143,14 @@ class PosController extends Notifier<PosState> {
   @override
   PosState build() => const PosState();
 
+  List<String> get categories {
+    final values = <String>{'Semua'};
+    for (final item in demoMenu) {
+      values.add(item.category);
+    }
+    return values.toList(growable: false);
+  }
+
   List<MenuItem> get filteredMenu {
     final query = state.query.trim().toLowerCase();
     return demoMenu
@@ -131,7 +158,9 @@ class PosController extends Notifier<PosState> {
           final matchesCategory =
               state.category == 'Semua' || item.category == state.category;
           final matchesQuery =
-              query.isEmpty || item.name.toLowerCase().contains(query);
+              query.isEmpty ||
+              item.name.toLowerCase().contains(query) ||
+              item.description.toLowerCase().contains(query);
           return matchesCategory && matchesQuery;
         })
         .toList(growable: false);
@@ -144,28 +173,40 @@ class PosController extends Notifier<PosState> {
   void setOrderType(OrderType value) =>
       state = state.copyWith(orderType: value);
 
-  void setPaymentMethod(PaymentMethod value) => state = state.copyWith(
-    paymentMethod: value,
-    cashAmount: value == PaymentMethod.qris ? state.subtotal : state.cashAmount,
-  );
+  void setPaymentMethod(PaymentMethod value) {
+    state = state.copyWith(
+      paymentMethod: value,
+      cashAmount: value == PaymentMethod.qris ? 0 : state.cashAmount,
+    );
+  }
 
   void setCashAmount(int value) => state = state.copyWith(cashAmount: value);
 
   void add(MenuItem item) {
-    final index = state.cart.indexWhere((line) => line.item.id == item.id);
-    if (index == -1) {
+    if (!item.available) return;
+    updateQuantity(item.id, state.quantityOf(item.id) + 1);
+  }
+
+  void increment(String itemId) =>
+      updateQuantity(itemId, state.quantityOf(itemId) + 1);
+
+  void decrement(String itemId) =>
+      updateQuantity(itemId, state.quantityOf(itemId) - 1);
+
+  void updateQuantity(String itemId, int quantity) {
+    final existing = state.cart.where((line) => line.item.id == itemId);
+    if (existing.isEmpty) {
+      final item = demoMenu.where((entry) => entry.id == itemId);
+      if (item.isEmpty || quantity <= 0) return;
       state = state.copyWith(
         cart: [
           ...state.cart,
-          CartLine(item: item, quantity: 1),
+          CartLine(item: item.first, quantity: quantity),
         ],
       );
       return;
     }
-    updateQuantity(item.id, state.cart[index].quantity + 1);
-  }
 
-  void updateQuantity(String itemId, int quantity) {
     final next = state.cart
         .map(
           (line) =>
@@ -173,8 +214,38 @@ class PosController extends Notifier<PosState> {
         )
         .where((line) => line.quantity > 0)
         .toList(growable: false);
-    state = state.copyWith(cart: next);
+    state = state.copyWith(
+      cart: next,
+      cashAmount: next.isEmpty ? 0 : state.cashAmount,
+    );
   }
 
-  void clear() => state = state.copyWith(cart: const [], cashAmount: 0);
+  void removeLine(String itemId) => updateQuantity(itemId, 0);
+
+  void clearCart() {
+    state = state.copyWith(cart: const [], cashAmount: 0);
+  }
+
+  /// Membuat pesanan dari keranjang, lalu mengosongkan POS untuk transaksi
+  /// berikutnya. Mengembalikan pesanan yang tersimpan agar struk dapat
+  /// ditampilkan dari snapshot, bukan dari state keranjang yang sudah kosong.
+  SaleOrder? checkout() {
+    if (!state.canPay) return null;
+    final order = ref
+        .read(orderStoreProvider.notifier)
+        .createCashierOrder(
+          lines: [
+            for (final line in state.cart)
+              OrderLine(
+                name: line.item.name,
+                quantity: line.quantity,
+                price: line.item.price,
+              ),
+          ],
+          orderType: state.orderType,
+          paymentMethod: state.paymentMethod,
+        );
+    state = state.cleared();
+    return order;
+  }
 }

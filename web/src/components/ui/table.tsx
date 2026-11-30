@@ -61,17 +61,22 @@ export function TableRow({
 }
 
 export function TableHead({
+  children,
   className,
   ...props
 }: ThHTMLAttributes<HTMLTableCellElement>) {
+  const isActionHeader = typeof children === "string" && children.trim().toLowerCase() === "aksi";
   return (
     <th
       className={cn(
         "h-10 px-4 text-left align-middle text-xs font-semibold uppercase tracking-wide text-muted",
+        isActionHeader && "pr-5",
         className,
       )}
       {...props}
-    />
+    >
+      {children}
+    </th>
   );
 }
 

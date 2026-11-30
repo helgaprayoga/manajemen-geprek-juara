@@ -9,7 +9,6 @@ import {
   ClipboardCheck,
   ClipboardList,
   Clock3,
-  Crown,
   FileText,
   HelpCircle,
   KeyRound,
@@ -55,7 +54,6 @@ const NAV: NavItem[] = [
   { to: "/laporan", label: "Laporan", icon: BarChart3, group: "Insight", permission: "reports.read" },
   { to: "/dss", label: "Rekomendasi", icon: Sparkles, group: "Insight", permission: "decision.read" },
   { to: "/expert", label: "Expert", icon: Stethoscope, group: "Insight", permission: "expert.read" },
-  { to: "/eksekutif", label: "Eksekutif", icon: Crown, group: "Insight", permission: "executive.read" },
   { to: "/permintaan-stok", label: "Permintaan Stok", icon: ClipboardList, group: "Operasional", permission: "org.read" },
   { to: "/penerimaan", label: "Goods Receipt", icon: ArrowDownToLine, group: "Operasional", permission: "org.read" },
   { to: "/pesanan-supplier", label: "Bahan Segar", icon: Truck, group: "Operasional", permission: "org.read" },
@@ -101,6 +99,7 @@ function roleLabel(roles: string[]) {
 export function AppShell() {
   const { user, me, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const [branchSelectOpen, setBranchSelectOpen] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(() => Number(localStorage.getItem(NOTIFICATION_UNREAD_KEY) ?? "3"));
   const { branchId, setBranchId } = useScope();
 
@@ -246,8 +245,16 @@ export function AppShell() {
           <div className="relative hidden sm:block">
             <select
               value={branchId}
-              onChange={(event) => setBranchId(event.target.value)}
-              className="h-9 appearance-none rounded-control border border-border-strong bg-surface pl-3 pr-9 text-sm font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
+              onChange={(event) => {
+                setBranchId(event.target.value);
+                setBranchSelectOpen(false);
+              }}
+              onFocus={() => setBranchSelectOpen(true)}
+              onBlur={() => setBranchSelectOpen(false)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape" || event.key === "Enter") setBranchSelectOpen(false);
+              }}
+              className="no-native-dropdown h-9 appearance-none rounded-control border border-border-strong bg-surface pl-3 pr-9 text-sm font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
             >
               <option value="all">{me?.scope_all ? "Semua cabang" : "Cabang saya"}</option>
               {branches.data?.map((branch) => (
@@ -256,7 +263,9 @@ export function AppShell() {
                 </option>
               ))}
             </select>
-            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <ChevronDown
+              className={`pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted transition-transform duration-150 ${branchSelectOpen ? "rotate-180" : ""}`}
+            />
           </div>
 
           <div className="relative ml-auto hidden w-64 md:block">

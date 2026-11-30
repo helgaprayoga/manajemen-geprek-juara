@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 
 import { AppShell } from "@/components/AppShell";
 import { CatalogPage } from "@/features/catalog/pages/CatalogPage";
@@ -16,7 +16,7 @@ import { AnnouncementsPage } from "@/features/announcement/pages/AnnouncementsPa
 import { NotificationsPage } from "@/features/announcement/pages/NotificationsPage";
 import { IdentityAdminPage } from "@/features/identity/pages/IdentityAdminPage";
 import { WorkforcePage } from "@/features/workforce/pages/WorkforcePage";
-import { DashboardPage } from "@/pages/DashboardPage";
+import { ExecutivePage } from "@/features/executive/pages/ExecutivePage";
 import { ForbiddenPage } from "@/pages/ForbiddenPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
@@ -31,7 +31,7 @@ export default function App() {
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
-          <Route index element={<DashboardPage />} />
+          <Route index element={<ExecutivePage />} />
           <Route
             path="stok"
             element={
@@ -101,7 +101,7 @@ export default function App() {
             path="eksekutif"
             element={
               <PermissionRoute permission="executive.read">
-                <PlaceholderPage title="Executive Information System" />
+                <Navigate to="/" replace />
               </PermissionRoute>
             }
           />

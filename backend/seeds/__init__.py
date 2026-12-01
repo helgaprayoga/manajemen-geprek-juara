@@ -51,6 +51,12 @@ PERMISSIONS = {
     "sales.write": "Kelola status pesanan",
     "expenses.read": "Lihat biaya operasional",
     "expenses.write": "Kelola biaya operasional",
+    "procurement.read": "Lihat procurement",
+    "procurement.write": "Kelola supplier dan purchase order",
+    "procurement.proposal.read": "Lihat usulan supplier",
+    "procurement.proposal.write": "Kelola usulan supplier",
+    "distribution.read": "Lihat distribusi",
+    "distribution.write": "Kelola distribusi",
 }
 
 ROLE_PERMISSIONS = {
@@ -82,6 +88,10 @@ ROLE_PERMISSIONS = {
         "approvals.read",
         "approvals.write",
         "reports.read",
+        "procurement.read",
+        "procurement.write",
+        "procurement.proposal.read",
+        "procurement.proposal.write",
     ],
     "admin_gudang_pusat": [
         "org.read",
@@ -90,6 +100,8 @@ ROLE_PERMISSIONS = {
         "reports.read",
         "inventory.read",
         "inventory.write",
+        "distribution.read",
+        "distribution.write",
     ],
     "area_manager": [
         "org.read",
@@ -102,6 +114,8 @@ ROLE_PERMISSIONS = {
         "announcement.read",
         "catalog.read",
         "inventory.read",
+        "procurement.proposal.read",
+        "procurement.proposal.write",
     ],
     "store_manager": [
         "org.read",
@@ -116,12 +130,22 @@ ROLE_PERMISSIONS = {
         "catalog.read",
         "inventory.read",
         "inventory.write",
+        "distribution.read",
+        "distribution.write",
         "sales.read",
         "sales.write",
         "expenses.read",
         "expenses.write",
+        "procurement.proposal.read",
+        "procurement.proposal.write",
     ],
-    "staf_gudang": ["org.read", "inventory.read", "inventory.write"],
+    "staf_gudang": [
+        "org.read",
+        "inventory.read",
+        "inventory.write",
+        "distribution.read",
+        "distribution.write",
+    ],
     "kasir": [
         "org.read",
         "workforce.read",

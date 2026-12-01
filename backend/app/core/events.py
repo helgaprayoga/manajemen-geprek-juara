@@ -217,6 +217,7 @@ def dispatch_all() -> dict[str, int]:
 
 def init_events(app) -> None:
     from app.modules.announcement import events as _announcement_events  # noqa: F401
+    from app.modules.distribution import events as _distribution_events  # noqa: F401
     from app.modules.identity import events as _identity_events  # noqa: F401
     from app.modules.workflow import events as _workflow_events  # noqa: F401
 

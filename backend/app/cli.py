@@ -9,8 +9,20 @@ def register_cli(app):
     @app.cli.command("sync")
     @click.argument("target", default="all")
     def sync_command(target):
-        """Jalankan sinkronisasi (stub Fase 0)."""
-        click.echo(f"Sinkronisasi '{target}' belum diimplementasikan pada Fase 0.")
+        """Dispatch event outbox untuk satu sistem atau seluruh sistem."""
+        from app.core.config import SYSTEMS
+        from app.core.events import dispatch_pending
+
+        targets = SYSTEMS if target == "all" else (target,)
+        unknown = [name for name in targets if name not in SYSTEMS]
+        if unknown:
+            raise click.ClickException(
+                f"Target tidak dikenal: {', '.join(unknown)}. "
+                f"Pilih salah satu dari: {', '.join(SYSTEMS)}."
+            )
+
+        result = {name: dispatch_pending(name) for name in targets}
+        click.echo(f"Sinkronisasi selesai: {result}")
 
     @app.cli.command("event-ping")
     def event_ping_command():

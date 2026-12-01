@@ -13,12 +13,18 @@ from app.core.events import init_events, start_scheduler
 from app.core.logging import register_logging
 from app.core.security import register_jwt_handlers
 from app.health import blp as health_blp
+from app.modules.announcement import models as _announcement_models  # noqa: F401
+from app.modules.announcement.api import blp as announcement_blp
 from app.modules.customer import models as _customer_models  # noqa: F401
 from app.modules.customer.api import blp as customer_blp
 from app.modules.identity import models as _identity_models  # noqa: F401
 from app.modules.identity.api import blp as identity_blp
 from app.modules.organization import models as _organization_models  # noqa: F401
 from app.modules.organization.api import blp as organization_blp
+from app.modules.workflow import models as _workflow_models  # noqa: F401
+from app.modules.workflow.api import blp as workflow_blp
+from app.modules.workforce import models as _workforce_models  # noqa: F401
+from app.modules.workforce.api import blp as workforce_blp
 
 
 def create_app(config_name: str | None = None) -> Flask:
@@ -44,6 +50,9 @@ def create_app(config_name: str | None = None) -> Flask:
     api.register_blueprint(identity_blp)
     api.register_blueprint(customer_blp)
     api.register_blueprint(organization_blp)
+    api.register_blueprint(workflow_blp)
+    api.register_blueprint(workforce_blp)
+    api.register_blueprint(announcement_blp)
     register_error_handlers(app)
 
     init_events(app)

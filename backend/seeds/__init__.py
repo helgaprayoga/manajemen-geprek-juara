@@ -31,6 +31,10 @@ PERMISSIONS = {
     "decision.read": "Lihat rekomendasi",
     "expert.read": "Konsultasi expert",
     "executive.read": "Lihat KPI eksekutif",
+    "workforce.read": "Lihat workforce",
+    "workforce.write": "Kelola workforce",
+    "announcement.read": "Lihat pengumuman",
+    "announcement.write": "Kelola pengumuman",
 }
 
 ROLE_PERMISSIONS = {
@@ -66,6 +70,9 @@ ROLE_PERMISSIONS = {
         "approvals.write",
         "reports.read",
         "dashboard.read",
+        "workforce.read",
+        "workforce.write",
+        "announcement.read",
     ],
     "store_manager": [
         "org.read",
@@ -73,9 +80,13 @@ ROLE_PERMISSIONS = {
         "approvals.write",
         "reports.read",
         "dashboard.read",
+        "workforce.read",
+        "workforce.write",
+        "announcement.read",
+        "announcement.write",
     ],
     "staf_gudang": ["org.read"],
-    "kasir": ["org.read"],
+    "kasir": ["org.read", "workforce.read", "announcement.read"],
 }
 
 ROLE_NAMES = {

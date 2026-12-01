@@ -66,3 +66,83 @@ def test_wrong_password_is_rejected(client):
     )
     assert response.status_code == 401
     assert response.json["error"]["code"] == "unauthorized"
+
+
+def test_owner_can_create_update_and_assign_user(client, owner_headers):
+    created = client.post(
+        "/api/v1/users",
+        headers=owner_headers,
+        json={
+            "email": "new.manager@geprekjuara.test",
+            "password": "Geprek123!",
+            "full_name": "New Manager",
+            "role_codes": ["store_manager"],
+            "assignments": [{"scope_type": "branch", "scope_id": 1}],
+        },
+    )
+    assert created.status_code == 201, created.json
+    user_id = created.json["id"]
+
+    updated = client.patch(
+        f"/api/v1/users/{user_id}",
+        headers=owner_headers,
+        json={"full_name": "Updated Manager", "is_active": True},
+    )
+    assert updated.status_code == 200
+    assert updated.json["full_name"] == "Updated Manager"
+
+    assignments = client.put(
+        f"/api/v1/users/{user_id}/assignments",
+        headers=owner_headers,
+        json=[{"scope_type": "area", "scope_id": 1}],
+    )
+    assert assignments.status_code == 200
+    assert assignments.json[0]["scope_type"] == "area"
+
+
+def test_area_scope_resolves_to_branches(client, area_manager_headers):
+    response = client.get("/api/v1/branches", headers=area_manager_headers)
+
+    assert response.status_code == 200
+    assert {branch["code"] for branch in response.json} == {"KMG", "TBT"}
+
+
+def test_staff_can_change_password(client, owner_headers):
+    response = client.post(
+        "/api/v1/auth/staff/change-password",
+        headers=owner_headers,
+        json={"current_password": "Geprek123!", "new_password": "NewPass123!"},
+    )
+
+    assert response.status_code == 200
+    login = client.post(
+        "/api/v1/auth/staff/login",
+        json={"email": "owner@geprekjuara.test", "password": "NewPass123!"},
+    )
+    assert login.status_code == 200
+
+
+def test_owner_can_manage_roles(client, owner_headers):
+    created = client.post(
+        "/api/v1/roles",
+        headers=owner_headers,
+        json={
+            "code": "reviewer",
+            "name": "Reviewer",
+            "permission_codes": ["reports.read"],
+        },
+    )
+    assert created.status_code == 201, created.json
+    role_id = created.json["id"]
+    assert created.json["permissions"] == ["reports.read"]
+
+    updated = client.put(
+        f"/api/v1/roles/{role_id}",
+        headers=owner_headers,
+        json={"code": "reviewer", "name": "Senior Reviewer", "permission_codes": []},
+    )
+    assert updated.status_code == 200
+    assert updated.json["name"] == "Senior Reviewer"
+
+    deleted = client.delete(f"/api/v1/roles/{role_id}", headers=owner_headers)
+    assert deleted.status_code == 204

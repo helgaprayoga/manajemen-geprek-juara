@@ -1,10 +1,12 @@
 from flask_jwt_extended import create_access_token, create_refresh_token
-from werkzeug.exceptions import Conflict, Unauthorized
+from werkzeug.exceptions import BadRequest, Conflict, NotFound, Unauthorized
 
 from app.core.db import db
+from app.core.events import publish_audit_event
 from app.core.security import hash_password, verify_password
 from app.modules.customer.models import Customer
-from app.modules.identity.models import User
+from app.modules.identity.models import Permission, Role, User, UserAssignment
+from app.modules.organization.models import Area, Branch, Warehouse
 
 
 def authenticate_staff(email: str, password: str) -> User | None:
@@ -133,3 +135,225 @@ def register_customer(data: dict) -> Customer:
     db.session.add(customer)
     db.session.commit()
     return customer
+
+
+def list_roles() -> list[Role]:
+    return Role.query.order_by(Role.code.asc()).all()
+
+
+def list_permissions() -> list[Permission]:
+    return Permission.query.order_by(Permission.code.asc()).all()
+
+
+def _permission_objects(codes: list[str]) -> list[Permission]:
+    permissions = Permission.query.filter(Permission.code.in_(codes)).all()
+    found = {permission.code for permission in permissions}
+    missing = sorted(set(codes) - found)
+    if missing:
+        raise BadRequest(f"Permission tidak ditemukan: {', '.join(missing)}")
+    return permissions
+
+
+def create_role(data: dict, actor_id: int | None = None) -> Role:
+    if Role.query.filter_by(code=data["code"]).first():
+        raise Conflict("Code role sudah terdaftar")
+    role = Role(
+        code=data["code"].strip(),
+        name=data["name"].strip(),
+        permissions=_permission_objects(data.get("permission_codes", [])),
+    )
+    db.session.add(role)
+    db.session.flush()
+    publish_audit_event(
+        "role.created",
+        actor_id=actor_id,
+        entity_type="role",
+        entity_id=str(role.id),
+        summary=role.code,
+        source_bind="oas",
+    )
+    db.session.commit()
+    return role
+
+
+def update_role(role_id: int, data: dict, actor_id: int | None = None) -> Role:
+    role = db.session.get(Role, role_id)
+    if not role:
+        raise NotFound("Role tidak ditemukan")
+    duplicate = Role.query.filter(Role.code == data["code"], Role.id != role_id).first()
+    if duplicate:
+        raise Conflict("Code role sudah terdaftar")
+    role.code = data["code"].strip()
+    role.name = data["name"].strip()
+    role.permissions = _permission_objects(data.get("permission_codes", []))
+    publish_audit_event(
+        "role.updated",
+        actor_id=actor_id,
+        entity_type="role",
+        entity_id=str(role.id),
+        summary=role.code,
+        source_bind="oas",
+    )
+    db.session.commit()
+    return role
+
+
+def delete_role(role_id: int, actor_id: int | None = None) -> None:
+    role = db.session.get(Role, role_id)
+    if not role:
+        raise NotFound("Role tidak ditemukan")
+    if role.users:
+        raise Conflict("Role masih digunakan oleh user")
+    code = role.code
+    db.session.delete(role)
+    publish_audit_event(
+        "role.deleted",
+        actor_id=actor_id,
+        entity_type="role",
+        entity_id=str(role_id),
+        summary=code,
+        source_bind="oas",
+    )
+    db.session.commit()
+
+
+def _validate_assignments(assignments: list[dict]) -> list[dict]:
+    validated = []
+    for item in assignments:
+        scope_type = item["scope_type"]
+        scope_id = item.get("scope_id")
+        if scope_type == "all":
+            scope_id = None
+        elif scope_id is None:
+            raise BadRequest(f"scope_id wajib diisi untuk scope {scope_type}")
+        elif scope_type == "branch" and not db.session.get(Branch, scope_id):
+            raise BadRequest("Cabang scope tidak ditemukan")
+        elif scope_type == "area" and not db.session.get(Area, scope_id):
+            raise BadRequest("Area scope tidak ditemukan")
+        elif scope_type == "warehouse" and not db.session.get(Warehouse, scope_id):
+            raise BadRequest("Gudang scope tidak ditemukan")
+        validated.append({"scope_type": scope_type, "scope_id": scope_id})
+    if not validated:
+        raise BadRequest("Minimal satu assignment scope diperlukan")
+    return validated
+
+
+def _roles_or_error(role_codes: list[str]) -> list[Role]:
+    roles = Role.query.filter(Role.code.in_(role_codes)).all()
+    found = {role.code for role in roles}
+    missing = sorted(set(role_codes) - found)
+    if missing:
+        raise BadRequest(f"Role tidak ditemukan: {', '.join(missing)}")
+    return roles
+
+
+def create_user(data: dict, actor_id: int | None = None) -> User:
+    email = data["email"].lower().strip()
+    if User.query.filter_by(email=email).first():
+        raise Conflict("Email user sudah terdaftar")
+    user = User(
+        email=email,
+        full_name=data["full_name"].strip(),
+        password_hash=hash_password(data["password"]),
+        roles=_roles_or_error(data["role_codes"]),
+    )
+    db.session.add(user)
+    db.session.flush()
+    replace_assignments(user, data["assignments"])
+    publish_audit_event(
+        "user.created",
+        actor_id=actor_id,
+        entity_type="user",
+        entity_id=str(user.id),
+        summary=email,
+        source_bind="oas",
+    )
+    db.session.commit()
+    return user
+
+
+def update_user(user_id: int, data: dict, actor_id: int | None = None) -> User:
+    user = db.session.get(User, user_id)
+    if not user:
+        raise NotFound("User tidak ditemukan")
+    if "email" in data:
+        email = data["email"].lower().strip()
+        duplicate = User.query.filter(User.email == email, User.id != user_id).first()
+        if duplicate:
+            raise Conflict("Email user sudah terdaftar")
+        user.email = email
+    if "full_name" in data:
+        user.full_name = data["full_name"].strip()
+    if "is_active" in data:
+        user.is_active = data["is_active"]
+    if "role_codes" in data:
+        user.roles = _roles_or_error(data["role_codes"])
+    publish_audit_event(
+        "user.updated",
+        actor_id=actor_id,
+        entity_type="user",
+        entity_id=str(user.id),
+        summary=user.email,
+        source_bind="oas",
+    )
+    db.session.commit()
+    return user
+
+
+def deactivate_user(user_id: int, actor_id: int | None = None) -> None:
+    user = db.session.get(User, user_id)
+    if not user:
+        raise NotFound("User tidak ditemukan")
+    if user.id == actor_id:
+        raise BadRequest("Akun sendiri tidak dapat dinonaktifkan")
+    user.is_active = False
+    publish_audit_event(
+        "user.deactivated",
+        actor_id=actor_id,
+        entity_type="user",
+        entity_id=str(user.id),
+        summary=user.email,
+        source_bind="oas",
+    )
+    db.session.commit()
+
+
+def replace_assignments(user: User, assignments: list[dict]) -> list[UserAssignment]:
+    validated = _validate_assignments(assignments)
+    user.assignments.clear()
+    user.assignments.extend(UserAssignment(**item) for item in validated)
+    return user.assignments
+
+
+def assign_user_scopes(
+    user_id: int, assignments: list[dict], actor_id: int | None = None
+):
+    user = db.session.get(User, user_id)
+    if not user:
+        raise NotFound("User tidak ditemukan")
+    replace_assignments(user, assignments)
+    publish_audit_event(
+        "user.scope_updated",
+        actor_id=actor_id,
+        entity_type="user",
+        entity_id=str(user.id),
+        summary=user.email,
+        source_bind="oas",
+    )
+    db.session.commit()
+    return user.assignments
+
+
+def change_password(user: User, current_password: str, new_password: str) -> None:
+    if not verify_password(current_password, user.password_hash):
+        raise Unauthorized("Password saat ini salah")
+    user.password_hash = hash_password(new_password)
+    publish_audit_event(
+        "user.password_changed",
+        actor_id=user.id,
+        entity_type="user",
+        entity_id=str(user.id),
+        summary=user.email,
+        source_bind="oas",
+    )
+    db.session.commit()

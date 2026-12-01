@@ -128,6 +128,29 @@ def publish(event_type: str, payload: dict, bind_key: str = "tps"):
     return event
 
 
+def publish_audit_event(
+    action: str,
+    *,
+    actor_id: int | None = None,
+    entity_type: str | None = None,
+    entity_id: str | None = None,
+    summary: str | None = None,
+    source_bind: str = "tps",
+):
+    """Queue an audit record without coupling source modules to OAS models."""
+    return publish(
+        "audit.record",
+        {
+            "action": action,
+            "actor_id": actor_id,
+            "entity_type": entity_type,
+            "entity_id": entity_id,
+            "summary": summary,
+        },
+        bind_key=source_bind,
+    )
+
+
 def _consumer_name(handler) -> str:
     return f"{handler.__module__}.{handler.__name__}"
 
@@ -193,7 +216,9 @@ def dispatch_all() -> dict[str, int]:
 
 
 def init_events(app) -> None:
-    from app.modules.identity import events  # noqa: F401
+    from app.modules.announcement import events as _announcement_events  # noqa: F401
+    from app.modules.identity import events as _identity_events  # noqa: F401
+    from app.modules.workflow import events as _workflow_events  # noqa: F401
 
 
 def start_scheduler(app, force: bool = False) -> None:

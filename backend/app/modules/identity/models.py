@@ -86,6 +86,10 @@ class Role(TimestampMixin, db.Model):
         lazy="selectin",
     )
 
+    @property
+    def permission_codes(self) -> list[str]:
+        return sorted(permission.code for permission in self.permissions)
+
 
 class Permission(TimestampMixin, db.Model):
     __tablename__ = "permissions"

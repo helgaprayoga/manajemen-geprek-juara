@@ -1,1 +1,1 @@
-"""Modul workflow (stub Fase 0): Mesin approval dan inbox persetujuan."""
+"""Mesin approval dan inbox persetujuan."""

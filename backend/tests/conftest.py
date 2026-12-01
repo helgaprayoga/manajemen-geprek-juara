@@ -63,3 +63,8 @@ def kasir_headers(client):
 @pytest.fixture()
 def area_manager_headers(client):
     return _login(client, "area.manager@geprekjuara.test")
+
+
+@pytest.fixture()
+def store_manager_headers(client):
+    return _login(client, "store.manager@geprekjuara.test")

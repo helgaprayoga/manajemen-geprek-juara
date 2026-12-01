@@ -13,3 +13,17 @@ def on_demo_ping(event):
             summary=event.payload.get("message", "ping"),
         )
     )
+
+
+@subscribe("audit.record", bind="oas")
+def on_audit_record(event):
+    payload = event.payload
+    db.session.add(
+        AuditLog(
+            actor_id=payload.get("actor_id"),
+            action=payload.get("action", "unknown"),
+            entity_type=payload.get("entity_type"),
+            entity_id=payload.get("entity_id"),
+            summary=payload.get("summary"),
+        )
+    )

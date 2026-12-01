@@ -50,7 +50,25 @@ def visible_branch_ids(claims: dict | None = None):
     claims = claims or get_jwt()
     if claims.get("scope_all"):
         return None
-    return claims.get("branch_ids", [])
+    branch_ids = set(claims.get("branch_ids", []))
+    area_ids = claims.get("area_ids", [])
+    warehouse_ids = claims.get("warehouse_ids", [])
+    if area_ids or warehouse_ids:
+        from app.modules.organization.models import Branch, Warehouse
+
+        if area_ids:
+            branch_ids.update(
+                branch.id
+                for branch in Branch.query.filter(Branch.area_id.in_(area_ids)).all()
+            )
+        if warehouse_ids:
+            branch_ids.update(
+                warehouse.branch_id
+                for warehouse in Warehouse.query.filter(
+                    Warehouse.id.in_(warehouse_ids), Warehouse.branch_id.is_not(None)
+                ).all()
+            )
+    return sorted(branch_ids)
 
 
 def visible_area_ids(claims: dict | None = None):

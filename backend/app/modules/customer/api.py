@@ -6,6 +6,8 @@ from werkzeug.exceptions import Unauthorized
 from app.modules.identity import services
 from app.modules.identity.schemas import (
     CustomerRegisterSchema,
+    CustomerSchema,
+    CustomerUpdateSchema,
     LoginSchema,
     MeSchema,
     TokenSchema,
@@ -66,3 +68,13 @@ class CustomerMe(MethodView):
             "area_ids": claims.get("area_ids", []),
             "warehouse_ids": claims.get("warehouse_ids", []),
         }
+
+    @jwt_required()
+    @blp.arguments(CustomerUpdateSchema)
+    @blp.response(200, CustomerSchema)
+    def patch(self, data):
+        claims = get_jwt()
+        if claims.get("actor_type") != "customer":
+            raise Unauthorized("Akun pelanggan diperlukan")
+        customer = services.update_customer(claims["customer_id"], data)
+        return services.customer_payload(customer)

@@ -4,6 +4,13 @@ import click
 
 from app.core.db import db
 from app.core.security import hash_password
+from app.modules.catalog.models import (
+    Item,
+    Menu,
+    MenuBranchAvailability,
+    MenuCategory,
+    MenuIngredient,
+)
 from app.modules.customer.models import Customer
 from app.modules.identity.models import (
     Permission,
@@ -11,6 +18,7 @@ from app.modules.identity.models import (
     User,
     UserAssignment,
 )
+from app.modules.inventory.models import StockBalance
 from app.modules.organization.models import Area, Branch, Warehouse
 
 DEMO_PASSWORD = "Geprek123!"
@@ -35,6 +43,14 @@ PERMISSIONS = {
     "workforce.write": "Kelola workforce",
     "announcement.read": "Lihat pengumuman",
     "announcement.write": "Kelola pengumuman",
+    "catalog.read": "Lihat katalog menu",
+    "catalog.write": "Kelola katalog menu",
+    "inventory.read": "Lihat stok",
+    "inventory.write": "Kelola stok",
+    "sales.read": "Lihat pesanan",
+    "sales.write": "Kelola status pesanan",
+    "expenses.read": "Lihat biaya operasional",
+    "expenses.write": "Kelola biaya operasional",
 }
 
 ROLE_PERMISSIONS = {
@@ -50,8 +66,17 @@ ROLE_PERMISSIONS = {
         "audit.read",
         "reports.read",
         "dashboard.read",
+        "catalog.read",
+        "catalog.write",
     ],
-    "finance": ["reports.read", "executive.read", "dashboard.read", "org.read"],
+    "finance": [
+        "reports.read",
+        "executive.read",
+        "dashboard.read",
+        "org.read",
+        "expenses.read",
+        "expenses.write",
+    ],
     "procurement": [
         "org.read",
         "approvals.read",
@@ -63,6 +88,8 @@ ROLE_PERMISSIONS = {
         "approvals.read",
         "approvals.write",
         "reports.read",
+        "inventory.read",
+        "inventory.write",
     ],
     "area_manager": [
         "org.read",
@@ -73,6 +100,8 @@ ROLE_PERMISSIONS = {
         "workforce.read",
         "workforce.write",
         "announcement.read",
+        "catalog.read",
+        "inventory.read",
     ],
     "store_manager": [
         "org.read",
@@ -84,9 +113,25 @@ ROLE_PERMISSIONS = {
         "workforce.write",
         "announcement.read",
         "announcement.write",
+        "catalog.read",
+        "inventory.read",
+        "inventory.write",
+        "sales.read",
+        "sales.write",
+        "expenses.read",
+        "expenses.write",
     ],
-    "staf_gudang": ["org.read"],
-    "kasir": ["org.read", "workforce.read", "announcement.read"],
+    "staf_gudang": ["org.read", "inventory.read", "inventory.write"],
+    "kasir": [
+        "org.read",
+        "workforce.read",
+        "announcement.read",
+        "catalog.read",
+        "sales.read",
+        "sales.write",
+        "approvals.read",
+        "approvals.write",
+    ],
 }
 
 ROLE_NAMES = {
@@ -180,10 +225,30 @@ def seed_organization() -> dict:
         {"name": "Gudang Cikarang", "type": "central", "branch_id": None},
         code="GDG-CKR",
     )
+    kemang_warehouse = _get_or_create(
+        Warehouse,
+        {"name": "Gudang Cabang Kemang", "type": "branch", "branch_id": kemang.id},
+        code="GDG-KMG",
+    )
+    tebet_warehouse = _get_or_create(
+        Warehouse,
+        {"name": "Gudang Cabang Tebet", "type": "branch", "branch_id": tebet.id},
+        code="GDG-TBT",
+    )
+    dago_warehouse = _get_or_create(
+        Warehouse,
+        {"name": "Gudang Cabang Dago", "type": "branch", "branch_id": dago.id},
+        code="GDG-DGO",
+    )
     return {
         "areas": {"JKT": jakarta, "BDG": bandung},
         "branches": {"KMG": kemang, "TBT": tebet, "DGO": dago},
-        "warehouses": {"GDG-CKR": warehouse},
+        "warehouses": {
+            "GDG-CKR": warehouse,
+            "GDG-KMG": kemang_warehouse,
+            "GDG-TBT": tebet_warehouse,
+            "GDG-DGO": dago_warehouse,
+        },
     }
 
 
@@ -252,9 +317,85 @@ def seed_customer() -> None:
     )
 
 
+def seed_catalog_inventory(org: dict) -> None:
+    category = _get_or_create(MenuCategory, {}, name="Ayam Geprek")
+    menus = [
+        _get_or_create(
+            Menu,
+            {"category_id": category.id, "price": 18000, "spice_level": 3},
+            name="Ayam Geprek Original",
+        ),
+        _get_or_create(
+            Menu,
+            {"category_id": category.id, "price": 22000, "spice_level": 5},
+            name="Ayam Geprek Juara",
+        ),
+    ]
+    items = {
+        "Ayam fillet": _get_or_create(
+            Item,
+            {
+                "unit": "kg",
+                "type": "segar",
+                "standard_cost": 42000,
+                "min_stock": 5,
+                "shelf_life_days": 3,
+            },
+            name="Ayam fillet",
+        ),
+        "Beras premium": _get_or_create(
+            Item,
+            {
+                "unit": "kg",
+                "type": "kering",
+                "standard_cost": 16000,
+                "min_stock": 10,
+                "shelf_life_days": 30,
+            },
+            name="Beras premium",
+        ),
+        "Minyak goreng": _get_or_create(
+            Item,
+            {
+                "unit": "liter",
+                "type": "kering",
+                "standard_cost": 18000,
+                "min_stock": 8,
+                "shelf_life_days": 60,
+            },
+            name="Minyak goreng",
+        ),
+    }
+    recipes = [
+        (menus[0], items["Ayam fillet"], "0.180"),
+        (menus[0], items["Beras premium"], "0.120"),
+        (menus[0], items["Minyak goreng"], "0.030"),
+        (menus[1], items["Ayam fillet"], "0.220"),
+        (menus[1], items["Beras premium"], "0.120"),
+        (menus[1], items["Minyak goreng"], "0.030"),
+    ]
+    for menu, item, qty in recipes:
+        _get_or_create(MenuIngredient, {"qty": qty}, menu_id=menu.id, item_id=item.id)
+    for menu in menus:
+        for branch in org["branches"].values():
+            _get_or_create(
+                MenuBranchAvailability,
+                {"is_available": True},
+                menu_id=menu.id,
+                branch_id=branch.id,
+            )
+    for code in ("GDG-KMG", "GDG-TBT", "GDG-DGO"):
+        warehouse = org["warehouses"][code]
+        for item in items.values():
+            _get_or_create(
+                StockBalance, {"qty": 50}, warehouse_id=warehouse.id, item_id=item.id
+            )
+
+
 def seed_all() -> None:
     org = seed_organization()
     seed_identity(org)
     seed_customer()
+    seed_catalog_inventory(org)
     db.session.commit()
     click.echo("Seed selesai: role, akun demo, area, cabang, gudang, pelanggan.")

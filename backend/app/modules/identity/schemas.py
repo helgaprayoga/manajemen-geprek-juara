@@ -100,3 +100,15 @@ class CustomerRegisterSchema(Schema):
     )
     full_name = fields.Str(required=True, validate=validate.Length(min=2))
     phone = fields.Str(allow_none=True, validate=validate.Length(max=30))
+
+
+class CustomerUpdateSchema(Schema):
+    full_name = fields.Str(validate=validate.Length(min=2))
+    phone = fields.Str(allow_none=True, validate=validate.Length(max=30))
+
+
+class CustomerSchema(Schema):
+    id = fields.Int()
+    email = fields.Email()
+    full_name = fields.Str()
+    phone = fields.Str(allow_none=True)

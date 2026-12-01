@@ -15,12 +15,20 @@ from app.core.security import register_jwt_handlers
 from app.health import blp as health_blp
 from app.modules.announcement import models as _announcement_models  # noqa: F401
 from app.modules.announcement.api import blp as announcement_blp
+from app.modules.catalog import models as _catalog_models  # noqa: F401
+from app.modules.catalog.api import blp as catalog_blp
 from app.modules.customer import models as _customer_models  # noqa: F401
 from app.modules.customer.api import blp as customer_blp
+from app.modules.expenses import models as _expense_models  # noqa: F401
+from app.modules.expenses.api import blp as expenses_blp
 from app.modules.identity import models as _identity_models  # noqa: F401
 from app.modules.identity.api import blp as identity_blp
+from app.modules.inventory import models as _inventory_models  # noqa: F401
+from app.modules.inventory.api import blp as inventory_blp
 from app.modules.organization import models as _organization_models  # noqa: F401
 from app.modules.organization.api import blp as organization_blp
+from app.modules.sales import models as _sales_models  # noqa: F401
+from app.modules.sales.api import blp as sales_blp
 from app.modules.workflow import models as _workflow_models  # noqa: F401
 from app.modules.workflow.api import blp as workflow_blp
 from app.modules.workforce import models as _workforce_models  # noqa: F401
@@ -49,10 +57,14 @@ def create_app(config_name: str | None = None) -> Flask:
     api.register_blueprint(health_blp)
     api.register_blueprint(identity_blp)
     api.register_blueprint(customer_blp)
+    api.register_blueprint(sales_blp)
     api.register_blueprint(organization_blp)
     api.register_blueprint(workflow_blp)
     api.register_blueprint(workforce_blp)
     api.register_blueprint(announcement_blp)
+    api.register_blueprint(expenses_blp)
+    api.register_blueprint(catalog_blp)
+    api.register_blueprint(inventory_blp)
     register_error_handlers(app)
 
     init_events(app)

@@ -137,6 +137,26 @@ def register_customer(data: dict) -> Customer:
     return customer
 
 
+def update_customer(customer_id: int, data: dict) -> Customer:
+    customer = db.session.get(Customer, customer_id)
+    if not customer:
+        raise NotFound("Pelanggan tidak ditemukan")
+    if "full_name" in data:
+        customer.full_name = data["full_name"].strip()
+    if "phone" in data:
+        customer.phone = data["phone"] or None
+    publish_audit_event(
+        "customer.updated",
+        actor_id=customer.id,
+        entity_type="customer",
+        entity_id=str(customer.id),
+        summary=customer.email,
+        source_bind="tps",
+    )
+    db.session.commit()
+    return customer
+
+
 def list_roles() -> list[Role]:
     return Role.query.order_by(Role.code.asc()).all()
 

@@ -1,1 +1,1 @@
-"""Modul expert (stub Fase 0): Basis aturan dan mesin inferensi."""
+"""Modul expert: basis aturan, fakta TPS, dan mesin inferensi forward chaining."""

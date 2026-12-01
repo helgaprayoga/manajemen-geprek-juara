@@ -18,6 +18,7 @@ from app.modules.decision.models import (
     DecisionParam,
     SupplierCriterion,
 )
+from app.modules.expert.models import ExpertFact, ExpertRule
 from app.modules.identity.models import (
     Permission,
     Role,
@@ -53,6 +54,7 @@ PERMISSIONS = {
     "decision.read": "Lihat rekomendasi",
     "decision.write": "Kelola parameter dan simulasi DSS",
     "expert.read": "Konsultasi expert",
+    "expert.write": "Kelola aturan dan fakta expert",
     "executive.read": "Lihat KPI eksekutif",
     "workforce.read": "Lihat workforce",
     "workforce.write": "Kelola workforce",
@@ -92,6 +94,8 @@ ROLE_PERMISSIONS = {
         "catalog.write",
         "decision.read",
         "decision.write",
+        "expert.read",
+        "expert.write",
     ],
     "finance": [
         "reports.read",
@@ -142,6 +146,7 @@ ROLE_PERMISSIONS = {
         "procurement.proposal.write",
         "knowledge.read",
         "decision.read",
+        "expert.read",
     ],
     "store_manager": [
         "org.read",
@@ -166,6 +171,7 @@ ROLE_PERMISSIONS = {
         "procurement.proposal.write",
         "knowledge.read",
         "decision.read",
+        "expert.read",
     ],
     "staf_gudang": [
         "org.read",
@@ -175,6 +181,7 @@ ROLE_PERMISSIONS = {
         "distribution.write",
         "knowledge.read",
         "decision.read",
+        "expert.read",
     ],
     "kasir": [
         "org.read",
@@ -548,6 +555,19 @@ KNOWLEDGE_ARTICLES = [
         ),
         "tags": ["kasir", "faq", "transaksi"],
     },
+    {
+        "type": "sop",
+        "title": "SOP pemeriksaan kualitas bahan segar",
+        "summary": "Kriteria terima, tolak, dan retur bahan segar saat penerimaan.",
+        "body": (
+            "Periksa bau, warna, tekstur, dan suhu bahan segar.\n"
+            "Bahan dengan bau asam atau menyengat, warna berubah, tekstur "
+            "lembek, atau suhu di atas 5 derajat Celsius ditolak.\n"
+            "Suhu dingin aman berada pada rentang 0 sampai 5 derajat Celsius.\n"
+            "Buat berita acara retur untuk bahan yang ditolak."
+        ),
+        "tags": ["penerimaan", "kualitas", "gudang"],
+    },
 ]
 
 TRAINING_QUESTIONS = [
@@ -574,7 +594,18 @@ def seed_knowledge() -> None:
     published_at = datetime.now(UTC).replace(tzinfo=None)
     tags = {
         name: _get_or_create(Tag, {"name": name}, slug=name)
-        for name in ("kasir", "opening", "resep", "ayam", "menu", "faq", "transaksi")
+        for name in (
+            "kasir",
+            "opening",
+            "resep",
+            "ayam",
+            "menu",
+            "faq",
+            "transaksi",
+            "penerimaan",
+            "kualitas",
+            "gudang",
+        )
     }
     for spec in KNOWLEDGE_ARTICLES:
         article = KnowledgeArticle.query.filter_by(title=spec["title"]).first()
@@ -650,6 +681,405 @@ def seed_decision() -> None:
         )
 
 
+EXPERT_FACTS = (
+    ("branch_name", "Nama cabang", "stock", "string", "tps", None),
+    ("item_name", "Nama bahan", "stock", "string", "tps", None),
+    ("unit", "Satuan bahan", "stock", "string", "tps", None),
+    ("stock_qty", "Stok saat ini", "stock", "decimal", "tps", None),
+    ("min_stock", "Stok minimum", "stock", "decimal", "tps", None),
+    ("stock_ratio", "Rasio stok terhadap minimum", "stock", "decimal", "tps", None),
+    (
+        "stock_below_min",
+        "Stok di bawah minimum",
+        "stock",
+        "boolean",
+        "tps",
+        None,
+    ),
+    (
+        "stock_above_double_min",
+        "Stok lebih dari dua kali minimum",
+        "stock",
+        "boolean",
+        "tps",
+        None,
+    ),
+    (
+        "days_to_expiry",
+        "Sisa umur simpan",
+        "stock",
+        "integer",
+        "tps",
+        "Dihitung dari tanggal penerimaan terakhir dan umur simpan bahan.",
+    ),
+    ("sales_branch_name", "Nama cabang", "sales", "string", "tps", None),
+    ("period_days", "Periode analisis penjualan", "sales", "integer", "tps", None),
+    (
+        "transaction_count_current",
+        "Transaksi periode ini",
+        "sales",
+        "integer",
+        "tps",
+        None,
+    ),
+    (
+        "transaction_count_previous",
+        "Transaksi periode sebelumnya",
+        "sales",
+        "integer",
+        "tps",
+        None,
+    ),
+    (
+        "sales_drop_pct",
+        "Penurunan transaksi",
+        "sales",
+        "decimal",
+        "tps",
+        "Persentase penurunan transaksi dibanding periode sebelumnya.",
+    ),
+    ("best_seller_menu_id", "ID menu terlaris", "sales", "integer", "tps", None),
+    ("best_seller_name", "Menu terlaris", "sales", "string", "tps", None),
+    (
+        "best_seller_qty",
+        "Jumlah menu terlaris terjual",
+        "sales",
+        "integer",
+        "tps",
+        None,
+    ),
+    (
+        "best_seller_available",
+        "Menu terlaris tersedia",
+        "sales",
+        "boolean",
+        "tps",
+        None,
+    ),
+    (
+        "best_seller_unavailable_days",
+        "Hari menu terlaris tidak tersedia",
+        "sales",
+        "integer",
+        "user",
+        "Bisa diisi bila riwayat ketersediaan tidak lengkap.",
+    ),
+    ("quality_item_name", "Nama bahan diperiksa", "quality", "string", "user", None),
+    ("smell", "Bau bahan", "quality", "enum", "user", "normal, asam, menyengat"),
+    ("color", "Warna bahan", "quality", "enum", "user", "normal, berubah, gelap"),
+    (
+        "texture",
+        "Tekstur bahan",
+        "quality",
+        "enum",
+        "user",
+        "normal, lembek, berlendir",
+    ),
+    ("temperature_c", "Suhu bahan", "quality", "decimal", "user", "Derajat Celsius."),
+    ("equipment_type", "Jenis peralatan", "equipment", "enum", "user", None),
+    ("symptom", "Gejala kerusakan", "equipment", "enum", "user", None),
+    ("indicator_on", "Indikator menyala", "equipment", "boolean", "user", None),
+)
+
+EXPERT_RULES = (
+    {
+        "code": "ES-R-001",
+        "name": "Stok di bawah minimum",
+        "category": "stock",
+        "conditions": {
+            "all": [
+                {"fact": "stock_below_min", "op": "eq", "value": True},
+            ]
+        },
+        "conclusion": {
+            "title": "Percepat permintaan stok",
+            "severity": "critical",
+            "decision": "urgent_replenishment",
+            "actions": [
+                "Ajukan permintaan stok darurat ke gudang pusat.",
+                "Hitung kebutuhan berdasarkan penjualan beberapa hari terakhir.",
+                "Pantau penerimaan sampai stok kembali di atas minimum.",
+            ],
+        },
+        "explanation": (
+            "Stok bahan berada di bawah batas minimum sehingga ketersediaan "
+            "menu berisiko terganggu."
+        ),
+        "priority": 10,
+    },
+    {
+        "code": "ES-R-002",
+        "name": "Hampir kedaluwarsa dengan stok banyak",
+        "category": "stock",
+        "conditions": {
+            "all": [
+                {"fact": "days_to_expiry", "op": "lte", "value": 3},
+                {"fact": "stock_above_double_min", "op": "eq", "value": True},
+            ]
+        },
+        "conclusion": {
+            "title": "Gunakan FIFO dan pertimbangkan promo",
+            "severity": "warning",
+            "decision": "fifo_and_promo",
+            "actions": [
+                "Pakai batch tertua lebih dulu sesuai FIFO.",
+                "Prioritaskan bahan pada menu dengan perputaran cepat.",
+                "Pertimbangkan promo terbatas sebelum umur simpan habis.",
+            ],
+        },
+        "explanation": (
+            "Sisa umur simpan pendek, tetapi jumlah stok masih jauh di atas "
+            "kebutuhan minimum."
+        ),
+        "priority": 20,
+    },
+    {
+        "code": "ES-R-003",
+        "name": "Kualitas bahan segar tidak normal",
+        "category": "quality",
+        "conditions": {
+            "any": [
+                {
+                    "fact": "smell",
+                    "op": "in",
+                    "value": ["asam", "menyengat"],
+                },
+                {
+                    "fact": "color",
+                    "op": "in",
+                    "value": ["berubah", "gelap"],
+                },
+                {
+                    "fact": "texture",
+                    "op": "in",
+                    "value": ["lembek", "berlendir"],
+                },
+                {"fact": "temperature_c", "op": "gt", "value": 5},
+            ]
+        },
+        "conclusion": {
+            "title": "Tolak bahan dan buat retur",
+            "severity": "critical",
+            "decision": "reject_return",
+            "actions": [
+                "Tolak bahan pada saat Goods Receipt.",
+                "Pisahkan bahan dari area penyimpanan bersih.",
+                "Buat berita acara retur dan hubungi supplier.",
+            ],
+        },
+        "explanation": (
+            "Satu atau lebih ciri fisik atau suhu bahan berada di luar batas "
+            "penerimaan bahan segar."
+        ),
+        "priority": 10,
+        "source_article": "SOP pemeriksaan kualitas bahan segar",
+    },
+    {
+        "code": "ES-R-004",
+        "name": "Kualitas bahan segar sesuai SOP",
+        "category": "quality",
+        "conditions": {
+            "all": [
+                {"fact": "smell", "op": "eq", "value": "normal"},
+                {"fact": "color", "op": "eq", "value": "normal"},
+                {"fact": "texture", "op": "eq", "value": "normal"},
+                {"fact": "temperature_c", "op": "between", "value": [0, 5]},
+            ]
+        },
+        "conclusion": {
+            "title": "Terima bahan",
+            "severity": "success",
+            "decision": "accept",
+            "actions": [
+                "Terima bahan pada Goods Receipt.",
+                "Simpan sesuai suhu dan label batch.",
+                "Catat hasil pemeriksaan kualitas.",
+            ],
+        },
+        "explanation": (
+            "Seluruh ciri fisik normal dan suhu berada dalam rentang 0-5 "
+            "derajat Celsius."
+        ),
+        "priority": 20,
+        "source_article": "SOP pemeriksaan kualitas bahan segar",
+    },
+    {
+        "code": "ES-R-005",
+        "name": "Penjualan turun karena ketersediaan menu",
+        "category": "sales",
+        "conditions": {
+            "all": [
+                {"fact": "sales_drop_pct", "op": "gt", "value": 20},
+                {"fact": "best_seller_unavailable_days", "op": "gte", "value": 2},
+            ]
+        },
+        "conclusion": {
+            "title": "Pulihkan ketersediaan menu terlaris",
+            "severity": "warning",
+            "decision": "availability_issue",
+            "actions": [
+                "Ajukan permintaan stok darurat untuk menu terlaris.",
+                "Periksa alur distribusi dan penerimaan bahan.",
+                "Pantau transaksi harian setelah menu tersedia kembali.",
+            ],
+        },
+        "explanation": (
+            "Penurunan transaksi beriringan dengan menu terlaris yang tidak "
+            "tersedia minimal dua hari."
+        ),
+        "priority": 10,
+    },
+    {
+        "code": "ES-R-006",
+        "name": "Penjualan turun tanpa masalah ketersediaan",
+        "category": "sales",
+        "conditions": {
+            "all": [
+                {"fact": "sales_drop_pct", "op": "gt", "value": 20},
+                {"fact": "best_seller_unavailable_days", "op": "lt", "value": 2},
+            ]
+        },
+        "conclusion": {
+            "title": "Tinjau promo dan operasional jam sibuk",
+            "severity": "warning",
+            "decision": "sales_review",
+            "actions": [
+                "Bandingkan penjualan per jam dan per menu.",
+                "Tinjau aktivitas promo dan harga pesaing.",
+                "Periksa kesiapan staf pada jam sibuk.",
+            ],
+        },
+        "explanation": (
+            "Transaksi turun lebih dari 20 persen, tetapi menu terlaris tetap "
+            "tersedia sehingga penyebab lain perlu ditinjau."
+        ),
+        "priority": 20,
+    },
+    {
+        "code": "ES-R-007",
+        "name": "Peralatan mati total",
+        "category": "equipment",
+        "conditions": {"all": [{"fact": "symptom", "op": "eq", "value": "mati_total"}]},
+        "conclusion": {
+            "title": "Periksa sumber daya listrik",
+            "severity": "critical",
+            "decision": "power_failure",
+            "actions": [
+                "Hentikan penggunaan peralatan.",
+                "Periksa sakelar, stopkontak, dan breaker.",
+                "Hubungi teknisi bila daya tetap tidak masuk.",
+            ],
+        },
+        "explanation": (
+            "Peralatan mati total sehingga pemeriksaan keselamatan listrik "
+            "menjadi langkah pertama."
+        ),
+        "priority": 10,
+    },
+    {
+        "code": "ES-R-008",
+        "name": "Peralatan tidak panas",
+        "category": "equipment",
+        "conditions": {
+            "all": [{"fact": "symptom", "op": "eq", "value": "tidak_panas"}]
+        },
+        "conclusion": {
+            "title": "Periksa elemen pemanas dan termostat",
+            "severity": "warning",
+            "decision": "heating_failure",
+            "actions": [
+                "Pastikan kabel luar tidak rusak.",
+                "Periksa pengaturan termostat dan elemen pemanas.",
+                "Eskalasi ke teknisi bila suhu tidak naik.",
+            ],
+        },
+        "explanation": (
+            "Gejala tidak panas mengarah pada elemen pemanas, termostat, atau "
+            "pasokan daya."
+        ),
+        "priority": 20,
+    },
+    {
+        "code": "ES-R-009",
+        "name": "Peralatan berbunyi tidak normal",
+        "category": "equipment",
+        "conditions": {"all": [{"fact": "symptom", "op": "eq", "value": "bunyi"}]},
+        "conclusion": {
+            "title": "Hentikan penggunaan dan periksa motor",
+            "severity": "warning",
+            "decision": "mechanical_noise",
+            "actions": [
+                "Hentikan penggunaan peralatan.",
+                "Periksa kipas, motor, dan bagian yang berputar.",
+                "Hubungi teknisi bila bunyi berlanjut.",
+            ],
+        },
+        "explanation": (
+            "Bunyi tidak normal dapat berasal dari kipas, motor, atau bagian "
+            "mekanis yang aus."
+        ),
+        "priority": 20,
+    },
+    {
+        "code": "ES-R-010",
+        "name": "Peralatan bocor",
+        "category": "equipment",
+        "conditions": {"all": [{"fact": "symptom", "op": "eq", "value": "bocor"}]},
+        "conclusion": {
+            "title": "Hentikan penggunaan dan hubungi teknisi",
+            "severity": "critical",
+            "decision": "leakage",
+            "actions": [
+                "Putuskan aliran listrik sebelum menyentuh peralatan.",
+                "Tampung dan jauhkan area dari air.",
+                "Hubungi teknisi untuk pemeriksaan kebocoran.",
+            ],
+        },
+        "explanation": (
+            "Kebocoran menimbulkan risiko listrik dan kebersihan sehingga "
+            "peralatan harus berhenti dipakai."
+        ),
+        "priority": 10,
+    },
+)
+
+
+def seed_expert() -> None:
+    for code, label, category, data_type, source, description in EXPERT_FACTS:
+        _get_or_create(
+            ExpertFact,
+            {
+                "label": label,
+                "category": category,
+                "data_type": data_type,
+                "source": source,
+                "description": description,
+                "is_active": True,
+            },
+            code=code,
+        )
+    articles = {
+        article.title: article
+        for article in KnowledgeArticle.query.filter_by(is_active=True).all()
+    }
+    for spec in EXPERT_RULES:
+        source_article = articles.get(spec.get("source_article"))
+        _get_or_create(
+            ExpertRule,
+            {
+                "name": spec["name"],
+                "category": spec["category"],
+                "conditions": spec["conditions"],
+                "conclusion": spec["conclusion"],
+                "explanation": spec["explanation"],
+                "priority": spec["priority"],
+                "is_active": True,
+                "source_article_id": source_article.id if source_article else None,
+            },
+            code=spec["code"],
+        )
+
+
 def seed_all() -> None:
     org = seed_organization()
     seed_identity(org)
@@ -657,7 +1087,8 @@ def seed_all() -> None:
     seed_catalog_inventory(org)
     seed_knowledge()
     seed_decision()
+    seed_expert()
     db.session.commit()
     click.echo(
-        "Seed selesai: role, akun demo, area, cabang, gudang, pelanggan, KMS, DSS."
+        "Seed selesai: role, akun demo, area, cabang, gudang, pelanggan, KMS, DSS, ES."
     )

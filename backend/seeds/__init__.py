@@ -14,6 +14,10 @@ from app.modules.catalog.models import (
     MenuIngredient,
 )
 from app.modules.customer.models import Customer
+from app.modules.decision.models import (
+    DecisionParam,
+    SupplierCriterion,
+)
 from app.modules.identity.models import (
     Permission,
     Role,
@@ -47,6 +51,7 @@ PERMISSIONS = {
     "knowledge.read": "Baca knowledge",
     "knowledge.write": "Kelola knowledge",
     "decision.read": "Lihat rekomendasi",
+    "decision.write": "Kelola parameter dan simulasi DSS",
     "expert.read": "Konsultasi expert",
     "executive.read": "Lihat KPI eksekutif",
     "workforce.read": "Lihat workforce",
@@ -85,6 +90,8 @@ ROLE_PERMISSIONS = {
         "dashboard.read",
         "catalog.read",
         "catalog.write",
+        "decision.read",
+        "decision.write",
     ],
     "finance": [
         "reports.read",
@@ -105,6 +112,8 @@ ROLE_PERMISSIONS = {
         "procurement.proposal.read",
         "procurement.proposal.write",
         "knowledge.read",
+        "decision.read",
+        "decision.write",
     ],
     "admin_gudang_pusat": [
         "org.read",
@@ -116,6 +125,7 @@ ROLE_PERMISSIONS = {
         "distribution.read",
         "distribution.write",
         "knowledge.read",
+        "decision.read",
     ],
     "area_manager": [
         "org.read",
@@ -131,6 +141,7 @@ ROLE_PERMISSIONS = {
         "procurement.proposal.read",
         "procurement.proposal.write",
         "knowledge.read",
+        "decision.read",
     ],
     "store_manager": [
         "org.read",
@@ -154,6 +165,7 @@ ROLE_PERMISSIONS = {
         "procurement.proposal.read",
         "procurement.proposal.write",
         "knowledge.read",
+        "decision.read",
     ],
     "staf_gudang": [
         "org.read",
@@ -162,6 +174,7 @@ ROLE_PERMISSIONS = {
         "distribution.read",
         "distribution.write",
         "knowledge.read",
+        "decision.read",
     ],
     "kasir": [
         "org.read",
@@ -361,6 +374,8 @@ def seed_customer() -> None:
 
 def seed_catalog_inventory(org: dict) -> None:
     category = _get_or_create(MenuCategory, {}, name="Ayam Geprek")
+    drink_category = _get_or_create(MenuCategory, {}, name="Minuman")
+    extra_category = _get_or_create(MenuCategory, {}, name="Tambahan")
     menus = [
         _get_or_create(
             Menu,
@@ -371,6 +386,16 @@ def seed_catalog_inventory(org: dict) -> None:
             Menu,
             {"category_id": category.id, "price": 22000, "spice_level": 5},
             name="Ayam Geprek Juara",
+        ),
+        _get_or_create(
+            Menu,
+            {"category_id": drink_category.id, "price": 5000, "spice_level": 0},
+            name="Es Teh Manis",
+        ),
+        _get_or_create(
+            Menu,
+            {"category_id": extra_category.id, "price": 10000, "spice_level": 1},
+            name="Kulit Crispy",
         ),
     ]
     items = {
@@ -407,6 +432,50 @@ def seed_catalog_inventory(org: dict) -> None:
             },
             name="Minyak goreng",
         ),
+        "Teh celup": _get_or_create(
+            Item,
+            {
+                "unit": "pcs",
+                "type": "kering",
+                "standard_cost": 500,
+                "min_stock": 100,
+                "shelf_life_days": 180,
+            },
+            name="Teh celup",
+        ),
+        "Gula pasir": _get_or_create(
+            Item,
+            {
+                "unit": "kg",
+                "type": "kering",
+                "standard_cost": 14000,
+                "min_stock": 10,
+                "shelf_life_days": 180,
+            },
+            name="Gula pasir",
+        ),
+        "Kulit ayam": _get_or_create(
+            Item,
+            {
+                "unit": "kg",
+                "type": "segar",
+                "standard_cost": 25000,
+                "min_stock": 5,
+                "shelf_life_days": 2,
+            },
+            name="Kulit ayam",
+        ),
+        "Tepung bumbu": _get_or_create(
+            Item,
+            {
+                "unit": "kg",
+                "type": "kering",
+                "standard_cost": 12000,
+                "min_stock": 10,
+                "shelf_life_days": 90,
+            },
+            name="Tepung bumbu",
+        ),
     }
     recipes = [
         (menus[0], items["Ayam fillet"], "0.180"),
@@ -415,6 +484,11 @@ def seed_catalog_inventory(org: dict) -> None:
         (menus[1], items["Ayam fillet"], "0.220"),
         (menus[1], items["Beras premium"], "0.120"),
         (menus[1], items["Minyak goreng"], "0.030"),
+        (menus[2], items["Teh celup"], "1.000"),
+        (menus[2], items["Gula pasir"], "0.020"),
+        (menus[3], items["Kulit ayam"], "0.100"),
+        (menus[3], items["Tepung bumbu"], "0.030"),
+        (menus[3], items["Minyak goreng"], "0.020"),
     ]
     for menu, item, qty in recipes:
         _get_or_create(MenuIngredient, {"qty": qty}, menu_id=menu.id, item_id=item.id)
@@ -552,11 +626,38 @@ def seed_knowledge() -> None:
             )
 
 
+def seed_decision() -> None:
+    for key, value in (
+        ("forecast_window_days", 7),
+        ("safety_stock_pct", 0.15),
+    ):
+        _get_or_create(
+            DecisionParam,
+            {"value": value},
+            key=key,
+            scope="global",
+        )
+    for criterion, criterion_type, weight in (
+        ("price", "cost", 0.35),
+        ("quality", "benefit", 0.30),
+        ("on_time", "benefit", 0.25),
+        ("distance", "cost", 0.10),
+    ):
+        _get_or_create(
+            SupplierCriterion,
+            {"type": criterion_type, "weight": weight},
+            criterion=criterion,
+        )
+
+
 def seed_all() -> None:
     org = seed_organization()
     seed_identity(org)
     seed_customer()
     seed_catalog_inventory(org)
     seed_knowledge()
+    seed_decision()
     db.session.commit()
-    click.echo("Seed selesai: role, akun demo, area, cabang, gudang, pelanggan, KMS.")
+    click.echo(
+        "Seed selesai: role, akun demo, area, cabang, gudang, pelanggan, KMS, DSS."
+    )

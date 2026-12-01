@@ -243,5 +243,23 @@ def start_scheduler(app, force: bool = False) -> None:
         id="outbox-sweeper",
         replace_existing=True,
     )
+
+    def refresh_dss():
+        with app.app_context():
+            from app.modules.decision.services import refresh_menu_features
+
+            try:
+                refresh_menu_features()
+            except Exception:
+                app.logger.exception("dss refresh failed")
+
+    scheduler.add_job(
+        refresh_dss,
+        "cron",
+        hour=1,
+        minute=0,
+        id="dss-menu-features",
+        replace_existing=True,
+    )
     scheduler.start()
     app.extensions["scheduler"] = scheduler

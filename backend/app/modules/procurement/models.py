@@ -7,6 +7,7 @@ class Supplier(TimestampMixin, db.Model):
     id = db.Column(ID_TYPE, primary_key=True, autoincrement=True)
     name = db.Column(db.String(160), nullable=False, unique=True)
     contact = db.Column(db.String(160), nullable=True)
+    distance_km = db.Column(db.Numeric(6, 2), nullable=True)
     status = db.Column(db.String(20), nullable=False, default="proposed", index=True)
     branches = db.relationship(
         "SupplierBranch",

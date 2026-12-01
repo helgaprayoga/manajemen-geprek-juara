@@ -5,6 +5,7 @@ class SupplierSchema(Schema):
     id = fields.Int()
     name = fields.Str()
     contact = fields.Str(allow_none=True)
+    distance_km = fields.Decimal(as_string=True, allow_none=True)
     status = fields.Str()
     created_at = fields.DateTime()
     updated_at = fields.DateTime()
@@ -13,6 +14,12 @@ class SupplierSchema(Schema):
 class SupplierInputSchema(Schema):
     name = fields.Str(required=True, validate=validate.Length(min=1, max=160))
     contact = fields.Str(allow_none=True, load_default=None)
+    distance_km = fields.Decimal(
+        as_string=False,
+        allow_none=True,
+        load_default=None,
+        validate=validate.Range(min=0),
+    )
     status = fields.Str(
         load_default="proposed",
         validate=validate.OneOf(["proposed", "approved", "rejected"]),

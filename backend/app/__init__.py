@@ -19,6 +19,8 @@ from app.modules.catalog import models as _catalog_models  # noqa: F401
 from app.modules.catalog.api import blp as catalog_blp
 from app.modules.customer import models as _customer_models  # noqa: F401
 from app.modules.customer.api import blp as customer_blp
+from app.modules.decision import models as _decision_models  # noqa: F401
+from app.modules.decision.api import blp as decision_blp
 from app.modules.distribution import models as _distribution_models  # noqa: F401
 from app.modules.distribution.api import blp as distribution_blp
 from app.modules.expenses import models as _expense_models  # noqa: F401
@@ -76,6 +78,7 @@ def create_app(config_name: str | None = None) -> Flask:
     api.register_blueprint(knowledge_blp)
     api.register_blueprint(procurement_blp)
     api.register_blueprint(reporting_blp)
+    api.register_blueprint(decision_blp)
     api.register_blueprint(distribution_blp)
     register_error_handlers(app)
 

@@ -1,1 +1,1 @@
-"""Modul decision (stub Fase 0): Rekomendasi pesanan, supplier, menu, simulasi."""
+"""Modul decision (DSS): rekomendasi pesanan, supplier, menu, simulasi."""

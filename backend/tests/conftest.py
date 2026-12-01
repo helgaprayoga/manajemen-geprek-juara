@@ -56,6 +56,11 @@ def owner_headers(client):
 
 
 @pytest.fixture()
+def admin_pusat_headers(client):
+    return _login(client, "admin.pusat@geprekjuara.test")
+
+
+@pytest.fixture()
 def kasir_headers(client):
     return _login(client, "kasir@geprekjuara.test")
 

@@ -1,5 +1,7 @@
 """Data demo Fase 0: role, akun, area, cabang, gudang, pelanggan."""
 
+from datetime import UTC, datetime
+
 import click
 
 from app.core.db import db
@@ -19,6 +21,13 @@ from app.modules.identity.models import (
     UserAssignment,
 )
 from app.modules.inventory.models import StockBalance
+from app.modules.knowledge.models import (
+    ArticleVersion,
+    KnowledgeArticle,
+    Tag,
+    TrainingModule,
+    TrainingQuestion,
+)
 from app.modules.organization.models import Area, Branch, Warehouse
 
 DEMO_PASSWORD = "Geprek123!"
@@ -82,6 +91,7 @@ ROLE_PERMISSIONS = {
         "org.read",
         "expenses.read",
         "expenses.write",
+        "knowledge.read",
     ],
     "procurement": [
         "org.read",
@@ -92,6 +102,7 @@ ROLE_PERMISSIONS = {
         "procurement.write",
         "procurement.proposal.read",
         "procurement.proposal.write",
+        "knowledge.read",
     ],
     "admin_gudang_pusat": [
         "org.read",
@@ -102,6 +113,7 @@ ROLE_PERMISSIONS = {
         "inventory.write",
         "distribution.read",
         "distribution.write",
+        "knowledge.read",
     ],
     "area_manager": [
         "org.read",
@@ -116,6 +128,7 @@ ROLE_PERMISSIONS = {
         "inventory.read",
         "procurement.proposal.read",
         "procurement.proposal.write",
+        "knowledge.read",
     ],
     "store_manager": [
         "org.read",
@@ -138,6 +151,7 @@ ROLE_PERMISSIONS = {
         "expenses.write",
         "procurement.proposal.read",
         "procurement.proposal.write",
+        "knowledge.read",
     ],
     "staf_gudang": [
         "org.read",
@@ -145,6 +159,7 @@ ROLE_PERMISSIONS = {
         "inventory.write",
         "distribution.read",
         "distribution.write",
+        "knowledge.read",
     ],
     "kasir": [
         "org.read",
@@ -155,6 +170,7 @@ ROLE_PERMISSIONS = {
         "sales.write",
         "approvals.read",
         "approvals.write",
+        "knowledge.read",
     ],
 }
 
@@ -416,10 +432,129 @@ def seed_catalog_inventory(org: dict) -> None:
             )
 
 
+KNOWLEDGE_ARTICLES = [
+    {
+        "type": "sop",
+        "title": "SOP membuka kasir pagi",
+        "summary": "Langkah wajib sebelum menerima pesanan pertama di cabang.",
+        "body": (
+            "1. Nyalakan printer thermal dan pastikan kertas cukup.\n"
+            "2. Login dengan akun kasir cabang.\n"
+            "3. Periksa ketersediaan menu dan bahan kritis.\n"
+            "4. Hitung modal kas awal dan catat di buku kas.\n"
+            "5. Pastikan area kasir bersih sebelum jam buka."
+        ),
+        "tags": ["kasir", "opening"],
+    },
+    {
+        "type": "resep",
+        "title": "Ayam geprek original",
+        "summary": "Standar porsi, takaran bumbu, dan penyajian satu porsi.",
+        "body": (
+            "Porsi: 1 piring\n\n"
+            "Bahan utama:\n"
+            "- Ayam fillet 120 g\n"
+            "- Tepung crispy 45 g\n"
+            "- Sambal bawang 35 g\n"
+            "- Nasi putih 180 g\n\n"
+            "Penyajian: letakkan nasi, ayam, dan sambal secara terpisah."
+        ),
+        "tags": ["resep", "ayam", "menu"],
+    },
+    {
+        "type": "faq",
+        "title": "Kapan void atau refund diajukan?",
+        "summary": "Ketentuan pembatalan transaksi dan approval Store Manager.",
+        "body": (
+            "Void diajukan bila transaksi sudah tercatat tetapi pesanan "
+            "dibatalkan. Void dan refund memerlukan approval Store Manager. "
+            "Cantumkan alasan yang jelas pada form pengajuan."
+        ),
+        "tags": ["kasir", "faq", "transaksi"],
+    },
+]
+
+TRAINING_QUESTIONS = [
+    {
+        "prompt": "Apa langkah pertama sebelum menerima pesanan pertama?",
+        "options": [
+            "Menyalakan printer thermal",
+            "Menghitung omzet harian",
+            "Menutup kasir",
+        ],
+        "correct_index": 0,
+        "position": 1,
+    },
+    {
+        "prompt": "Siapa yang menyetujui void atau refund?",
+        "options": ["Kasir", "Store Manager", "Pelanggan"],
+        "correct_index": 1,
+        "position": 2,
+    },
+]
+
+
+def seed_knowledge() -> None:
+    published_at = datetime.now(UTC).replace(tzinfo=None)
+    tags = {
+        name: _get_or_create(Tag, {"name": name}, slug=name)
+        for name in ("kasir", "opening", "resep", "ayam", "menu", "faq", "transaksi")
+    }
+    for spec in KNOWLEDGE_ARTICLES:
+        article = KnowledgeArticle.query.filter_by(title=spec["title"]).first()
+        if article:
+            continue
+        article = KnowledgeArticle(
+            type=spec["type"],
+            title=spec["title"],
+            summary=spec["summary"],
+            body=spec["body"],
+            current_version=1,
+            status="published",
+            published_at=published_at,
+            is_active=True,
+        )
+        db.session.add(article)
+        db.session.flush()
+        article.tags = [tags[name] for name in spec["tags"]]
+        db.session.add(
+            ArticleVersion(
+                article_id=article.id,
+                version=1,
+                title=article.title,
+                summary=article.summary,
+                body=article.body,
+                note="Versi awal diterbitkan.",
+            )
+        )
+    module = TrainingModule.query.filter_by(title="Orientasi kasir baru").first()
+    if not module:
+        module = TrainingModule(
+            title="Orientasi kasir baru",
+            category="Kasir",
+            description="Materi dasar sebelum kasir bertugas di cabang.",
+            content="Pelajari SOP pembukaan kasir dan alur void/refund.",
+            is_active=True,
+        )
+        db.session.add(module)
+        db.session.flush()
+        for question in TRAINING_QUESTIONS:
+            db.session.add(
+                TrainingQuestion(
+                    module_id=module.id,
+                    prompt=question["prompt"],
+                    options=question["options"],
+                    correct_index=question["correct_index"],
+                    position=question["position"],
+                )
+            )
+
+
 def seed_all() -> None:
     org = seed_organization()
     seed_identity(org)
     seed_customer()
     seed_catalog_inventory(org)
+    seed_knowledge()
     db.session.commit()
-    click.echo("Seed selesai: role, akun demo, area, cabang, gudang, pelanggan.")
+    click.echo("Seed selesai: role, akun demo, area, cabang, gudang, pelanggan, KMS.")

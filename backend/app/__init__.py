@@ -27,6 +27,8 @@ from app.modules.identity import models as _identity_models  # noqa: F401
 from app.modules.identity.api import blp as identity_blp
 from app.modules.inventory import models as _inventory_models  # noqa: F401
 from app.modules.inventory.api import blp as inventory_blp
+from app.modules.knowledge import models as _knowledge_models  # noqa: F401
+from app.modules.knowledge.api import blp as knowledge_blp
 from app.modules.organization import models as _organization_models  # noqa: F401
 from app.modules.organization.api import blp as organization_blp
 from app.modules.procurement import models as _procurement_models  # noqa: F401
@@ -69,6 +71,7 @@ def create_app(config_name: str | None = None) -> Flask:
     api.register_blueprint(expenses_blp)
     api.register_blueprint(catalog_blp)
     api.register_blueprint(inventory_blp)
+    api.register_blueprint(knowledge_blp)
     api.register_blueprint(procurement_blp)
     api.register_blueprint(distribution_blp)
     register_error_handlers(app)

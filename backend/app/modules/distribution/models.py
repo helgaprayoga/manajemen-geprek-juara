@@ -114,6 +114,7 @@ class GoodsReceipt(TimestampMixin, db.Model):
     delivery_order_id = db.Column(
         ID_TYPE, db.ForeignKey("delivery_orders.id"), nullable=True, index=True
     )
+    supplier_id = db.Column(ID_TYPE, nullable=True, index=True)
     warehouse_id = db.Column(ID_TYPE, db.ForeignKey("warehouses.id"), nullable=False)
     source_type = db.Column(db.String(20), nullable=False, default="delivery_order")
     received_by = db.Column(ID_TYPE, nullable=False)

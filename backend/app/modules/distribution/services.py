@@ -229,7 +229,11 @@ def receive_goods(data, claims):
         delivery_order_id=delivery.id if delivery else None,
         received_by=claims["user_id"],
         status="received",
-        **{key: data[key] for key in ("warehouse_id", "source_type", "note")},
+        **{
+            key: data[key]
+            for key in ("warehouse_id", "source_type", "note", "supplier_id")
+            if key in data
+        },
     )
     receipt.items = receipt_items
     db.session.add(receipt)

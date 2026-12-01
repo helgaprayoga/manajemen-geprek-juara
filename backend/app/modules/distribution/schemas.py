@@ -92,6 +92,7 @@ class GoodsReceiptItemInputSchema(Schema):
 class GoodsReceiptSchema(Schema):
     id = fields.Int()
     delivery_order_id = fields.Int(allow_none=True)
+    supplier_id = fields.Int(allow_none=True)
     warehouse_id = fields.Int()
     source_type = fields.Str()
     received_by = fields.Int()
@@ -104,6 +105,7 @@ class GoodsReceiptSchema(Schema):
 
 class GoodsReceiptInputSchema(Schema):
     delivery_order_id = fields.Int(allow_none=True, load_default=None)
+    supplier_id = fields.Int(allow_none=True, load_default=None)
     warehouse_id = fields.Int(required=True)
     source_type = fields.Str(
         load_default="delivery_order",

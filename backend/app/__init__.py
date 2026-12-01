@@ -33,6 +33,8 @@ from app.modules.organization import models as _organization_models  # noqa: F40
 from app.modules.organization.api import blp as organization_blp
 from app.modules.procurement import models as _procurement_models  # noqa: F401
 from app.modules.procurement.api import blp as procurement_blp
+from app.modules.reporting import models as _reporting_models  # noqa: F401
+from app.modules.reporting.api import blp as reporting_blp
 from app.modules.sales import models as _sales_models  # noqa: F401
 from app.modules.sales.api import blp as sales_blp
 from app.modules.workflow import models as _workflow_models  # noqa: F401
@@ -73,6 +75,7 @@ def create_app(config_name: str | None = None) -> Flask:
     api.register_blueprint(inventory_blp)
     api.register_blueprint(knowledge_blp)
     api.register_blueprint(procurement_blp)
+    api.register_blueprint(reporting_blp)
     api.register_blueprint(distribution_blp)
     register_error_handlers(app)
 

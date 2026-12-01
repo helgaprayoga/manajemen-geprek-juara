@@ -219,7 +219,21 @@ def refresh_menu_features() -> dict:
 
 
 def run_daily_refresh() -> dict:
-    return refresh_menu_features()
+    result = refresh_menu_features()
+    forecasts = 0
+    errors = []
+    for branch in Branch.query.filter_by(is_active=True).all():
+        try:
+            order_recommendation(
+                {"branch_id": branch.id},
+                {"scope_all": True},
+            )
+            forecasts += 1
+        except Exception as exc:  # noqa: BLE001
+            db.session.rollback()
+            errors.append(f"{branch.id}: {exc}")
+    result.update({"forecasts": forecasts, "errors": errors})
+    return result
 
 
 def order_recommendation(data: dict, claims: dict) -> dict:

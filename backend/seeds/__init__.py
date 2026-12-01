@@ -18,6 +18,7 @@ from app.modules.decision.models import (
     DecisionParam,
     SupplierCriterion,
 )
+from app.modules.executive.models import KpiTarget
 from app.modules.expert.models import ExpertFact, ExpertRule
 from app.modules.identity.models import (
     Permission,
@@ -56,6 +57,7 @@ PERMISSIONS = {
     "expert.read": "Konsultasi expert",
     "expert.write": "Kelola aturan dan fakta expert",
     "executive.read": "Lihat KPI eksekutif",
+    "executive.write": "Kelola target dan peringatan eksekutif",
     "workforce.read": "Lihat workforce",
     "workforce.write": "Kelola workforce",
     "announcement.read": "Lihat pengumuman",
@@ -137,6 +139,7 @@ ROLE_PERMISSIONS = {
         "approvals.write",
         "reports.read",
         "dashboard.read",
+        "executive.read",
         "workforce.read",
         "workforce.write",
         "announcement.read",
@@ -1080,6 +1083,25 @@ def seed_expert() -> None:
         )
 
 
+def seed_executive() -> None:
+    for metric, target in (
+        ("revenue", 100000000),
+        ("profit", 20000000),
+        ("food_cost_pct", 33),
+        ("orders_count", 1000),
+        ("aov", 150000),
+        ("growth_pct", 5),
+    ):
+        _get_or_create(
+            KpiTarget,
+            {"target_value": target},
+            scope_type="center",
+            scope_id=0,
+            metric=metric,
+            period="monthly",
+        )
+
+
 def seed_all() -> None:
     org = seed_organization()
     seed_identity(org)
@@ -1088,7 +1110,9 @@ def seed_all() -> None:
     seed_knowledge()
     seed_decision()
     seed_expert()
+    seed_executive()
     db.session.commit()
     click.echo(
-        "Seed selesai: role, akun demo, area, cabang, gudang, pelanggan, KMS, DSS, ES."
+        "Seed selesai: role, akun demo, area, cabang, gudang, pelanggan, "
+        "KMS, DSS, ES, EIS."
     )

@@ -86,6 +86,14 @@ class BaseConfig:
     APP_VERSION = "0.1.0"
     TIMEZONE = "Asia/Jakarta"
     SCHEDULER_ENABLED = os.getenv("SCHEDULER_ENABLED", "1") == "1"
+    OUTBOX_SWEEP_MINUTES = max(1, int(os.getenv("OUTBOX_SWEEP_MINUTES", "1")))
+    MIS_SYNC_INTERVAL_MINUTES = max(
+        1, int(os.getenv("MIS_SYNC_INTERVAL_MINUTES", "15"))
+    )
+    DSS_REFRESH_HOUR = int(os.getenv("DSS_REFRESH_HOUR", "1"))
+    DSS_REFRESH_MINUTE = int(os.getenv("DSS_REFRESH_MINUTE", "0"))
+    EIS_SNAPSHOT_HOUR = int(os.getenv("EIS_SNAPSHOT_HOUR", "2"))
+    EIS_SNAPSHOT_MINUTE = int(os.getenv("EIS_SNAPSHOT_MINUTE", "0"))
 
     OPENAPI_URL_PREFIX = "/api/v1"
     OPENAPI_SWAGGER_UI_PATH = "/docs"

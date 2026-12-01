@@ -231,35 +231,81 @@ def start_scheduler(app, force: bool = False) -> None:
     from apscheduler.schedulers.background import BackgroundScheduler
 
     scheduler = BackgroundScheduler(timezone=app.config.get("TIMEZONE", "Asia/Jakarta"))
+    app.extensions["scheduler_jobs"] = []
+
+    def register(job_id, fn, trigger, **options):
+        scheduler.add_job(
+            fn,
+            trigger,
+            id=job_id,
+            replace_existing=True,
+            **options,
+        )
+        app.extensions["scheduler_jobs"].append(
+            {"id": job_id, "trigger": trigger, **options}
+        )
 
     def sweep():
         with app.app_context():
             dispatch_all()
 
-    scheduler.add_job(
+    register(
+        "outbox-sweeper",
         sweep,
         "interval",
-        minutes=1,
-        id="outbox-sweeper",
-        replace_existing=True,
+        minutes=app.config["OUTBOX_SWEEP_MINUTES"],
+    )
+
+    def sync_mis():
+        with app.app_context():
+            from app.modules.reporting.services import run_sync
+
+            try:
+                result = run_sync()
+                if result.get("errors"):
+                    app.logger.warning("mis sync errors: %s", result["errors"])
+            except Exception:
+                app.logger.exception("mis sync failed")
+
+    register(
+        "mis-tps-sync",
+        sync_mis,
+        "interval",
+        minutes=app.config["MIS_SYNC_INTERVAL_MINUTES"],
     )
 
     def refresh_dss():
         with app.app_context():
-            from app.modules.decision.services import refresh_menu_features
+            from app.modules.decision.services import run_daily_refresh
 
             try:
-                refresh_menu_features()
+                run_daily_refresh()
             except Exception:
                 app.logger.exception("dss refresh failed")
 
-    scheduler.add_job(
+    register(
+        "dss-menu-features",
         refresh_dss,
         "cron",
-        hour=1,
-        minute=0,
-        id="dss-menu-features",
-        replace_existing=True,
+        hour=app.config["DSS_REFRESH_HOUR"],
+        minute=app.config["DSS_REFRESH_MINUTE"],
+    )
+
+    def refresh_eis():
+        with app.app_context():
+            from app.modules.executive.services import refresh_snapshots
+
+            try:
+                refresh_snapshots()
+            except Exception:
+                app.logger.exception("eis snapshot refresh failed")
+
+    register(
+        "eis-kpi-snapshots",
+        refresh_eis,
+        "cron",
+        hour=app.config["EIS_SNAPSHOT_HOUR"],
+        minute=app.config["EIS_SNAPSHOT_MINUTE"],
     )
     scheduler.start()
     app.extensions["scheduler"] = scheduler
